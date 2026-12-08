@@ -4,111 +4,193 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GutCheck: pick your first foreign market on data, not a hunch</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<meta name="theme-color" content="#0e0c0b">
 <style>
 :root{
-  --bg:#f6f4ef;--card:#ffffff;--ink:#1c1b19;--muted:#6b6862;--line:#e4e0d8;
-  --gut:#e0663d;--data:#2f6fdb;--ok:#1f9d61;--warn:#d89a14;--bad:#d2443b;--chip:#efece6;
-  --r:14px;
+  --bg:#0e0c0b;--card:#1a1614;--card2:#221c19;--ink:#f6f1ec;--muted:#9b918a;--line:#2f2723;
+  --gut:#ff6d29;--data:#8fb0ff;--ok:#3ecf8e;--warn:#f5b83d;--bad:#ff5a4e;--chip:#2a2320;--r:22px;
+  --head:"Space Grotesk",system-ui,-apple-system,sans-serif;
 }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{padding:18px 16px 8px;max-width:920px;margin:0 auto}
-header h1{margin:0;font-size:26px;letter-spacing:-.02em}
-header h1 .g{color:var(--gut)} header h1 .d{color:var(--data)}
-header p{margin:4px 0 0;color:var(--muted);font-size:14px}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .in{max-width:920px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
-nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:600 13px system-ui;color:var(--muted);cursor:pointer}
-nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-nav button .n{opacity:.6;margin-right:4px}
-main{max-width:920px;margin:0 auto;padding:12px 12px 80px}
-section{display:none} section.on{display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#050404;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{position:relative;max-width:430px;margin:0 auto;height:100dvh;overflow-y:auto;overflow-x:hidden;
+  background:radial-gradient(120% 55% at 50% -8%,rgba(255,109,41,.55),rgba(255,109,41,.08) 55%,transparent 75%),var(--bg);scrollbar-width:none}
+.app::-webkit-scrollbar{display:none}
+@media(min-width:600px){
+  body{display:grid;place-items:center;min-height:100vh;background:radial-gradient(60% 60% at 50% 40%,#2a170e,#050404)}
+  .app{height:min(900px,94vh);width:410px;border-radius:52px;border:11px solid #000;box-shadow:0 0 0 2px #3a302b,0 40px 120px rgba(255,109,41,.18)}
+}
+main{padding:6px 16px 110px}
+section{display:none;animation:in .35s ease} section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.02em}
+
+/* top bars */
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.topbar.home{background:none;position:relative}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.ttl{flex:1;text-align:center;line-height:1.15}
+.ttl b{display:block;font:700 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ttl span{font-size:12px;color:var(--muted)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center;font:700 17px var(--head);flex:0 0 auto}
+
+/* home */
+.hero{position:relative;height:300px;display:grid;place-items:center;margin-top:-6px}
+.hero svg{width:300px;height:300px}
+.orb{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.spark{animation:tw 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.spark.b{animation-delay:1.2s}
+@keyframes tw{50%{opacity:.35;transform:scale(.7)}}
+.appname{font:700 40px var(--head);text-align:center;margin:0}
+.lvl{text-align:center;color:var(--muted);margin:2px 0 14px;font-size:15px}
+.lvl b{color:var(--ink);font:700 18px var(--head)}
+.xpbar{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);overflow:hidden}
+.xpbar div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a5c,var(--gut));transition:width .6s}
+.xpends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 2px 18px}
+.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:700 16px var(--head);letter-spacing:.08em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.rounds button{aspect-ratio:1.15;border-radius:50%/46%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;font:600 12px system-ui}
+.rounds button span{color:var(--muted)}
+
+/* tab bar */
+.tabbar{position:sticky;bottom:12px;z-index:7;margin:0 14px;display:flex;justify-content:space-around;align-items:center;padding:8px;border-radius:99px;background:rgba(26,22,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.tabbar button{border:0;background:none;color:var(--muted);width:52px;height:44px;border-radius:99px;display:grid;place-items:center;cursor:pointer}
+.tabbar button.on{background:var(--gut);color:#160a04;width:64px}
+
+/* cards & text */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
-h2{font-size:20px;margin:4px 0 6px;letter-spacing:-.01em}
+h2{font-size:24px;margin:2px 0 6px}
 h3{font-size:16px;margin:0 0 8px}
 .lead{color:var(--muted);margin:0 0 12px;font-size:14px}
-.model{display:inline-flex;align-items:center;gap:6px;background:#1c1b19;color:#fff;border-radius:999px;padding:3px 10px;font:600 11px system-ui;letter-spacing:.03em;text-transform:uppercase;margin:0 6px 6px 0;cursor:pointer;border:0}
-.model:after{content:"?";background:#fff;color:#1c1b19;border-radius:50%;width:14px;height:14px;display:inline-grid;place-items:center;font-size:10px}
-.theory{display:none;background:#fbf8f2;border-left:3px solid var(--ink);padding:10px 12px;font-size:14px;margin:6px 0 10px;border-radius:0 8px 8px 0}
-.theory.on{display:block}
-label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:15px system-ui;background:#fff;color:var(--ink)}
-textarea{min-height:70px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:560px){.row{grid-template-columns:1fr}}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:600 14px system-ui;cursor:pointer;color:var(--ink)}
-.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.btn{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;font:700 15px system-ui;cursor:pointer}
-.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn.red{background:var(--bad)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .muted{color:var(--muted);font-size:13px}
-.ctry{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.model{display:inline-flex;align-items:center;gap:6px;background:rgba(255,109,41,.12);color:#ffb48a;border:1px solid rgba(255,109,41,.35);border-radius:99px;padding:4px 10px;font:600 11px system-ui;letter-spacing:.04em;text-transform:uppercase;margin:0 6px 6px 0;cursor:pointer}
+.model:after{content:"?";background:var(--gut);color:#160a04;border-radius:50%;width:14px;height:14px;display:inline-grid;place-items:center;font-size:10px}
+.theory{display:none;background:var(--card2);border-left:3px solid var(--gut);padding:10px 12px;font-size:14px;margin:6px 0 10px;border-radius:0 12px 12px 0;color:#e4dcd5}
+.theory.on{display:block}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px;color:#d9d0c9}
+input[type=text],input[type=number],select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:15px system-ui;background:var(--card2);color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gut)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;color:var(--ink)}
+.pill.on{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:700 15px var(--head);cursor:pointer;width:100%}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--bad);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ctry{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
 .ctry:first-child{border-top:0}
 .ctry .nm{flex:1;font-weight:600}
-.stars button{border:0;background:none;font-size:22px;cursor:pointer;color:#d6d1c7;padding:0 1px}
+.ctry input[type=checkbox]{accent-color:var(--gut);width:18px;height:18px}
+.stars button{border:0;background:none;font-size:21px;cursor:pointer;color:#4a3f39;padding:0 1px}
 .stars button.on{color:var(--gut)}
-.alert{border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
-.alert.bad{background:#fde9e7;border:1px solid #f3c2bd}
-.alert.warn{background:#fdf3dc;border:1px solid #efd99c}
-.alert.ok{background:#e3f5ec;border:1px solid #b5e2c9}
-.alert.info{background:#e8f0fd;border:1px solid #c3d6f7}
+.alert{border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px}
+.alert.bad{background:rgba(255,90,78,.12);border:1px solid rgba(255,90,78,.35)}
+.alert.warn{background:rgba(245,184,61,.1);border:1px solid rgba(245,184,61,.35)}
+.alert.ok{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.35)}
+.alert.info{background:rgba(143,176,255,.1);border:1px solid rgba(143,176,255,.35)}
 .gap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rank h3 span{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff}
-.rank ol{margin:0;padding-left:22px}
+.rank{background:var(--card2)!important}
+.rank h3{font-size:14px}
+.rank h3 span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;color:#160a04;margin-left:4px}
+.rank ol{margin:0;padding-left:20px;font-size:14px}
 .rank li{padding:4px 0;font-weight:600}
-.bars .b{display:grid;grid-template-columns:120px 1fr 42px;align-items:center;gap:8px;margin:6px 0;font-size:13px}
-.bars .track{height:10px;background:var(--chip);border-radius:6px;position:relative;overflow:hidden}
+.bars .b{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.bars .track{height:8px;background:var(--chip);border-radius:6px;overflow:hidden}
 .bars .fill{height:100%;border-radius:6px}
-.reveal{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:4px 0}
-details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.reveal{font-size:21px;font-weight:700;margin:6px 0 10px;line-height:1.2}
+.gauge{text-align:center;margin:-4px 0 4px}
+.gauge .big{font:700 46px var(--head);margin-top:-78px}
+.gauge .big small{font-size:18px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--card2)}
 summary{cursor:pointer;font-weight:700}
 .fac{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:1px dashed var(--line)}
 .fac .t{font-weight:600;font-size:14px}
-.fac .note{grid-column:1/-1;color:var(--muted);font-size:13px}
-.fac input[type=range]{width:120px}
-.sc{display:inline-block;min-width:26px;text-align:center;font-weight:800}
+.fac .note{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.fac input[type=range]{width:110px;accent-color:var(--gut)}
+.sc{display:inline-block;min-width:22px;text-align:center;font-weight:800}
 .swot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.swot .q{border-radius:12px;padding:10px;font-size:14px;border:1px solid var(--line)}
-.swot .q h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.swot ul{margin:0;padding-left:18px}
-.q.s{background:#e3f5ec}.q.w{background:#fde9e7}.q.o{background:#e8f0fd}.q.t{background:#fdf3dc}
-.tows .opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer;background:#fff}
-.tows .opt.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
-.tows .tag{font:800 11px system-ui;background:var(--ink);color:#fff;border-radius:6px;padding:3px 6px;flex:0 0 auto}
-.check li{margin:4px 0;font-size:14px;list-style:none}
-.check{padding-left:0}
-.meter{height:12px;background:var(--chip);border-radius:6px;overflow:hidden;margin:6px 0}
-.meter div{height:100%}
+.swot .q{border-radius:16px;padding:10px;font-size:13px;border:1px solid var(--line)}
+.swot .q h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.swot ul{margin:0;padding-left:16px}
+.q.s{background:rgba(62,207,142,.1)}.q.w{background:rgba(255,90,78,.1)}.q.o{background:rgba(143,176,255,.1)}.q.t{background:rgba(245,184,61,.1)}
+.tows .opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;margin:8px 0;cursor:pointer;background:var(--card2);font-size:14px}
+.tows .opt.on{border-color:var(--gut);box-shadow:0 0 0 1px var(--gut) inset;background:rgba(255,109,41,.08)}
+.tows .tag{font:700 11px var(--head);background:var(--gut);color:#160a04;border-radius:8px;padding:3px 7px;flex:0 0 auto}
+.check{padding-left:0}.check li{margin:6px 0;font-size:14px;list-style:none}
+.meter{height:12px;background:var(--chip);border-radius:99px;overflow:hidden;margin:6px 0}
+.meter div{height:100%;border-radius:99px;transition:width .4s}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
-td input{padding:6px 8px;font-size:14px}
-.verdict{font-size:24px;font-weight:800;margin:4px 0}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!important}
+.verdict{font-size:23px;font-weight:700;margin:6px 0}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.kpi div{background:var(--chip);border-radius:10px;padding:8px;text-align:center}
-.kpi b{display:block;font-size:20px}
-.kpi span{font-size:12px;color:var(--muted)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font:700 18px var(--head)}
+.kpi span{font-size:11px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal.on{display:flex}
-.modal .card{max-width:460px;width:100%}
-.mapt td:first-child{font-weight:700;white-space:nowrap}
-footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font-size:12px}
-@media print{nav,.btns,footer,.model{display:none!important} section{display:block!important}}
+.modal .card{max-width:400px;width:100%}
+.mapt td:first-child{font-weight:700;white-space:nowrap;color:#ffb48a}
+.foot{color:var(--muted);font-size:11px;text-align:center;padding:4px 8px 20px}
+@media print{.tabbar,.topbar,.btns,.model{display:none!important}section{display:block!important}.app{height:auto;overflow:visible;border:0}}
 </style>
+
 </head>
 <body>
-<header>
-  <h1><span class="g">Gut</span>Check <span class="d">vs Data</span></h1>
-  <p>Helps a young Lithuanian start-up choose and test its first foreign market before and while it spends money.</p>
-</header>
-<nav><div class="in" id="tabs"></div></nav>
+<div class="app" id="app">
+<div class="topbar home" id="homeTop">
+  <button class="iconbtn" onclick="go('s6')" aria-label="Decision card"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="3"/><rect x="11" y="1" width="8" height="8" rx="3"/><rect x="1" y="11" width="8" height="8" rx="3"/><rect x="11" y="11" width="8" height="8" rx="3"/></svg></button>
+  <div class="ttl"><b>Team Beta · I1</b><span>go abroad on data ↑</span></div>
+  <div class="avatar" id="avatar">G</div>
+</div>
+<div class="topbar" id="top" style="display:none">
+  <button class="iconbtn" id="backBtn" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="ttl"><b id="topTitle"></b><span id="topSub"></span></div>
+  <div class="avatar" id="avatar2" onclick="go('s0')" style="cursor:pointer">G</div>
+</div>
 <main>
+<section id="s0">
+  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="GutCheck logo"><defs><radialGradient id="og" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd2b0"/><stop offset=".35" stop-color="#ff8a45"/><stop offset=".75" stop-color="#c2410c"/><stop offset="1" stop-color="#3a1608"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".55"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="148" fill="url(#glow)"/>
+    <g class="orb">
+      <circle cx="150" cy="150" r="96" fill="url(#og)"/>
+      <circle cx="150" cy="150" r="70" fill="rgba(20,8,3,.35)" stroke="#fff" stroke-width="3"/>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M150 84v10M150 206v10M84 150h10M206 150h10"/></g>
+      <polygon points="150,98 166,150 134,150" fill="#fff"/>
+      <polygon points="150,202 166,150 134,150" fill="#160a04"/>
+      <circle cx="150" cy="150" r="7" fill="#fff"/>
+      <text x="150" y="80" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12">DATA</text>
+      <text x="150" y="232" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12" opacity=".75">GUT</text>
+    </g>
+    <path class="spark" d="M58 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
+    <path class="spark b" d="M92 108 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+    <path class="spark b" d="M240 196 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
+    <path class="spark" d="M262 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+  </svg></div>
+  <h1 class="appname">GutCheck</h1>
+  <div class="lvl"><span id="homeStartup">Your start-up</span> · lv. <b id="lvl">0</b> <span>(<span id="lvlName">Pure hunch</span>)</span></div>
+  <div class="xpbar"><div id="xpfill" style="width:0"></div></div>
+  <div class="xpends"><span>🎲 Hunch</span><span id="xpTxt">0 / 6 steps</span><span>Evidence 📊</span></div>
+  <button class="cta" id="ctaBtn"><span>✦</span><span id="ctaTxt">START YOUR CHECK</span><span>✦</span></button>
+  <div class="rounds">
+    <button onclick="go('s2')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/></svg><span>Gut vs Data</span></button>
+    <button onclick="go('s3')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Strategy</span></button>
+    <button onclick="go('s5')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7 15h10"/></svg><span>Test & kill</span></button>
+  </div>
+  <p class="foot" style="margin-top:18px">Pick your first foreign market on evidence, not a TikTok hunch.</p>
+</section>
+
 
 <!-- STEP 1 -->
 <section id="s1">
   <div class="card">
-    <h2>1 · Your start-up</h2>
+    <h2>Your start-up</h2>
     <p class="lead">Tell us what you sell. Then you rank countries by gut feeling <b>before</b> seeing any data.</p>
     <div class="btns" style="margin-top:0"><button class="btn sec" id="demoBtn">⚡ Load demo: luxury clothing, dreaming of the UK</button></div>
     <label for="name">Start-up name</label>
@@ -121,7 +203,7 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
     <input type="number" id="budget" min="0" step="500" value="8000">
   </div>
   <div class="card">
-    <h2>2 · Your gut feeling</h2>
+    <h2>Your gut feeling</h2>
     <p class="lead">Pick the countries you are considering and rate each one by gut only (no research). Be honest, that's the point.</p>
     <div id="gutList"></div>
     <label for="why">Why does your favourite country feel right?</label>
@@ -139,11 +221,11 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
 <!-- STEP 2 -->
 <section id="s2">
   <div class="card">
-    <h2>3 · Gut vs Data</h2>
+    <h2>Gut vs Data</h2>
     <button class="model" data-th="pestel">PESTEL</button><button class="model" data-th="five">Porter's Five Forces</button>
     <div class="theory" id="th-pestel"><b>PESTEL</b> scans the macro environment: Political, Economic, Social, Technological, Environmental, Legal. Here every factor is scored 1–5 for how <i>attractive</i> it is for a small Lithuanian seller (5 = helps you, 1 = hurts you).</div>
     <div class="theory" id="th-five"><b>Porter's Five Forces</b> measures how tough an industry is: threat of new entrants, buyer power, supplier power, threat of substitutes, rivalry. Scored 1–5 for <i>intensity</i> (5 = very tough). Tougher forces = lower profit potential.</div>
-    <div id="hunchAlert"></div>
+    <div class="gauge" id="gauge"></div><div id="hunchAlert"></div>
     <div class="reveal" id="revealLine"></div>
     <div class="gap">
       <div class="card rank" style="margin:0"><h3>Your gut <span style="background:var(--gut)">hunch</span></h3><ol id="gutRank"></ol></div>
@@ -168,7 +250,7 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
 <!-- STEP 3 -->
 <section id="s3">
   <div class="card">
-    <h2>4 · SWOT → TOWS for <span id="mkName"></span></h2>
+    <h2>SWOT → TOWS for <span id="mkName"></span></h2>
     <button class="model" data-th="swot">SWOT → TOWS</button>
     <div class="theory" id="th-swot"><b>SWOT</b> lists internal Strengths/Weaknesses and external Opportunities/Threats. On its own it's just a list. <b>TOWS</b> turns it into strategy by crossing them: SO (use strengths to grab opportunities), ST (use strengths to block threats), WO (use opportunities to fix weaknesses), WT (defend: minimise weaknesses and avoid threats).</div>
     <p class="lead">Tick what is true about your team. Opportunities and threats come automatically from the PESTEL and Five Forces scores of the market you chose.</p>
@@ -188,7 +270,7 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
 <!-- STEP 4 -->
 <section id="s4">
   <div class="card">
-    <h2>5 · Good strategy or bad strategy?</h2>
+    <h2>Good strategy or bad strategy?</h2>
     <button class="model" data-th="rumelt">Rumelt: good vs bad strategy</button>
     <div class="theory" id="th-rumelt">Richard Rumelt: a <b>good strategy</b> has a kernel: (1) a <b>diagnosis</b> of the main challenge, (2) a <b>guiding policy</b> to deal with it, (3) <b>coherent actions</b> that carry it out. <b>Bad strategy</b> is fluff (buzzwords), mistaking goals for strategy ("grow 300%"), failing to face the challenge, and long wish-lists with no focus.</div>
     <label for="diag">Diagnosis: what is the one critical challenge in this market?</label>
@@ -210,7 +292,7 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
 <!-- STEP 5 -->
 <section id="s5">
   <div class="card">
-    <h2>6 · Test small, with a kill switch</h2>
+    <h2>Test small, with a kill switch</h2>
     <button class="model" data-th="rogers">Rogers: diffusion of innovations</button><button class="model" data-th="mintz">Mintzberg: deliberate vs emergent</button><button class="model" data-th="esc">Escalation of commitment</button>
     <div class="theory" id="th-rogers">Everett Rogers: people adopt new things in waves: <b>innovators 2.5%</b>, <b>early adopters 13.5%</b>, early majority 34%, late majority 34%, laggards 16%. A new foreign brand should test with innovators and early adopters first, not "everyone in the UK".</div>
     <div class="theory" id="th-mintz">Henry Mintzberg: the strategy you <b>planned</b> (deliberate) is rarely the strategy you end up with (realised). Part of it comes from <b>emergent</b> learning: patterns you only discover by acting. A test is how you let good emergent strategy in.</div>
@@ -246,7 +328,7 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
     <div class="verdict" id="verdict"></div>
     <div id="verdictTxt"></div>
     <div id="escBox"></div>
-    <div class="card" style="background:#fbf8f2;margin-top:12px">
+    <div class="card" style="background:var(--card2);margin-top:12px">
       <h3>Deliberate vs realised strategy</h3>
       <p style="margin:0 0 6px"><b>Planned:</b> <span id="planned"></span></p>
       <p style="margin:0"><b>Learned along the way:</b> <span id="learned"></span></p>
@@ -274,7 +356,9 @@ footer{max-width:920px;margin:0 auto;padding:0 12px 40px;color:var(--muted);font
 </section>
 
 </main>
-<footer>GutCheck: ISM MNG304 Topic 10 Hackathon, challenge I1 "Going abroad on a hunch". Market scores are indicative class estimates, not professional advice. Nothing you type leaves your browser.</footer>
+<nav class="tabbar" id="tabs"></nav>
+<p class="foot">ISM MNG304 Topic 10 Hackathon · challenge I1. Scores are indicative class estimates, not professional advice. Nothing you type leaves your browser.</p>
+</div>
 
 <div class="modal" id="escModal"><div class="card">
   <h2>⚠ Escalation of commitment check</h2>
@@ -356,7 +440,7 @@ const WEAK={brand:["Nobody knows our brand","zero brand awareness"],money:["Smal
 const KEY="gutcheck-v1";
 const DEF=()=>({name:"",cat:"clothing",pos:"mid",budget:8000,gut:{UK:0,DE:0,PL:0,LV:0,FI:0,SE:0},sel:["UK","DE","PL","LV"],why:"tiktok",
   edits:{},chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
-  seg:"",cap:null,weeks:4,maxcac:null,minconv:1.5,channel:"",log:[],esc:[],step:"s1"});
+  seg:"",cap:null,weeks:4,maxcac:null,minconv:1.5,channel:"",log:[],esc:[],step:"s0"});
 let st;
 try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -385,9 +469,28 @@ function ranked(){return st.sel.map(k=>({k,s:score(k).total,g:st.gut[k]})).sort(
 function gutRanked(){return st.sel.map(k=>({k,g:st.gut[k]})).sort((a,b)=>b.g-a.g)}
 
 /* ---------------- NAV ---------------- */
-const STEPS=[["s1","Start-up + gut"],["s2","Gut vs Data"],["s3","SWOT→TOWS"],["s4","Strategy check"],["s5","Test & kill"],["s6","Decision card"]];
-function go(s){st.step=s;save();document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===s));renderTabs();render();window.scrollTo(0,0)}
-function renderTabs(){$("tabs").innerHTML=STEPS.map(([id,t],i)=>`<button class="${st.step===id?"on":""}" onclick="go('${id}')">${t}</button>`).join("")}
+const ICON={
+ s0:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/>',
+ s1:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ s2:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>',
+ s3:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ s5:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',
+ s6:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
+const TABS=["s0","s1","s2","s3","s5","s6"];
+const TITLES={s1:["Your start-up","step 1 of 6"],s2:["Gut vs Data","step 2 · PESTEL + Five Forces"],s3:["SWOT → TOWS","step 3 of 6"],s4:["Strategy check","step 4 · Rumelt"],s5:["Test & kill","step 5 · Rogers · Mintzberg"],s6:["Decision card","step 6 of 6"]};
+const ORDER=["s0","s1","s2","s3","s4","s5","s6"];
+function go(s){st.step=s;save();document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===s));
+  const home=s==="s0";$("homeTop").style.display=home?"flex":"none";$("top").style.display=home?"none":"flex";
+  if(!home){$("topTitle").textContent=TITLES[s][0];$("topSub").textContent=TITLES[s][1]}
+  renderTabs();render();$("app").scrollTop=0;window.scrollTo(0,0)}
+$("backBtn").onclick=()=>go(ORDER[Math.max(0,ORDER.indexOf(st.step)-1)]);
+function renderTabs(){const cur=st.step==="s4"?"s3":st.step;$("tabs").innerHTML=TABS.map(id=>`<button class="${cur===id?"on":""}" onclick="go('${id}')" aria-label="${id==="s0"?"Home":TITLES[id][0]}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg></button>`).join("")}
+const LEVELS=["Pure hunch","Curious","Scout","Analyst","Strategist","Tester","Evidence-based"];
+function progress(){return [ (st.name||"").trim().length>0, Object.values(st.gut).some(v=>v>0), !!st.chosen&&st.step!=="s1"||!!st.chosen, st.tows!=null, (st.rumeltScore||0)>=5, st.log.some(r=>+r.spent||+r.vis)].filter(Boolean).length}
+function renderS0(){const n=progress();$("lvl").textContent=n;$("lvlName").textContent=LEVELS[n];$("xpfill").style.width=(n/6*100)+"%";$("xpTxt").textContent=n+" / 6 steps";
+  $("homeStartup").textContent=st.name||"Your start-up";const ini=(st.name||"G").trim()[0]?.toUpperCase()||"G";$("avatar").textContent=ini;$("avatar2").textContent=ini;
+  $("ctaTxt").textContent=n===0?"START YOUR CHECK":n>=6?"VIEW DECISION CARD":"CONTINUE · LEVEL UP";
+  $("ctaBtn").onclick=()=>go(n===0?"s1":n>=6?"s6":["s1","s1","s2","s3","s4","s5","s6"][n]);}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>$("th-"+b.dataset.th).classList.toggle("on"));
 
@@ -417,6 +520,12 @@ $("why").onchange=e=>{st.why=e.target.value;save()};
 function renderS2(){
   const d=ranked(),g=gutRanked();
   const gutTop=g[0],dataTop=d[0];
+  { const v=dataTop.s,ang=Math.PI*(1-v/100),R=110,cx=130,cy=130,x=cx+R*Math.cos(ang),y=cy-R*Math.sin(ang);
+    $("gauge").innerHTML=`<svg viewBox="0 0 260 145" width="100%" style="max-width:300px"><defs><linearGradient id="gg"><stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#ff6d29"/></linearGradient></defs>
+    <path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="#2a2320" stroke-width="22" stroke-linecap="round"/>
+    <path d="M20 130 A110 110 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="url(#gg)" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#fff"/></svg>
+    <div class="big">${v}<small>/100</small></div><div class="muted">Best market by data: <b style="color:var(--ink)">${C[dataTop.k].f} ${C[dataTop.k].n}</b></div>`; }
   $("gutRank").innerHTML=g.map(x=>`<li>${C[x.k].f} ${C[x.k].n} <span class="muted">${"★".repeat(x.g)||"no rating"}</span></li>`).join("");
   $("dataRank").innerHTML=d.map(x=>`<li>${C[x.k].f} ${C[x.k].n} <span class="muted">${x.s}/100</span></li>`).join("");
   const gPos=d.findIndex(x=>x.k===gutTop.k)+1;
@@ -518,11 +627,11 @@ function rogersSvg(){
   const area=(a,b,col)=>{const s=pts.filter(q=>q[0]>=a*W&&q[0]<=b*W);return `<path d="M${s[0][0]},${H-20} L${s.map(q=>q.join(",")).join(" L")} L${s[s.length-1][0]},${H-20} Z" fill="${col}"/>`};
   const segs=[[0,.16,"#e0663d"],[.16,.34,"#f3b79f"],[.34,.5,"#e5e1d9"],[.5,.84,"#e5e1d9"],[.84,1,"#efece6"]];
   // boundaries in std devs: -2, -1, 0, +1 → i=16,33,50,67
-  const b=[[0,.16,"#e0663d"],[.16,.33,"#f3b79f"],[.33,.5,"#e5e1d9"],[.5,.67,"#ddd8ce"],[.67,1,"#efece6"]];
+  const b=[[0,.16,"#ff6d29"],[.16,.33,"#ff9a5c"],[.33,.5,"#3a302b"],[.5,.67,"#332a26"],[.67,1,"#2a2320"]];
   const labels=[["Innovators 2.5%",.08],["Early adopters 13.5%",.25],["Early majority 34%",.42],["Late majority 34%",.59],["Laggards 16%",.83]];
-  return `<svg viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Rogers adoption curve">${b.map(x=>area(...x)).join("")}<path d="${path}" fill="none" stroke="#1c1b19" stroke-width="2"/>
-  ${labels.map(([t,x],i)=>`<text x="${x*W}" y="${H+(i%2?14:2)}" font-size="12" text-anchor="middle" font-weight="${i<2?700:400}" fill="${i<2?"#c04d26":"#6b6862"}">${t}</text>`).join("")}
-  <text x="${.2*W}" y="22" font-size="13" font-weight="700" fill="#c04d26">◀ test here first</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Rogers adoption curve">${b.map(x=>area(...x)).join("")}<path d="${path}" fill="none" stroke="#f6f1ec" stroke-width="2"/>
+  ${labels.map(([t,x],i)=>`<text x="${x*W}" y="${H+(i%2?14:2)}" font-size="12" text-anchor="middle" font-weight="${i<2?700:400}" fill="${i<2?"#ffb48a":"#9b918a"}">${t}</text>`).join("")}
+  <text x="${.2*W}" y="22" font-size="13" font-weight="700" fill="#ffb48a">◀ test here first</text></svg>`;
 }
 function stats(){
   const L=st.log;const spent=L.reduce((a,r)=>a+(+r.spent||0),0),vis=L.reduce((a,r)=>a+(+r.vis||0),0),sales=L.reduce((a,r)=>a+(+r.sales||0),0);
@@ -535,7 +644,7 @@ function verdict(){
   const cacBad=s.cac===null?(s.spent>(st.maxcac||0)*2):s.cac>st.maxcac*1.5;
   const convBad=s.conv!==null&&s.conv<st.minconv*0.5;
   const cacOk=s.cac!==null&&s.cac<=st.maxcac,convOk=s.conv!==null&&s.conv>=st.minconv;
-  if(L.length>=2&&(cacBad||convBad)||capHit&&!(cacOk&&convOk))return {v:"🛑 KILL: stop spending here",c:"bad",red:true,t:`Your own pre-set signals say no: ${cacBad?`cost per sale ${s.cac?"€"+s.cac.toFixed(0):"(no sales yet)"} vs max €${st.maxcac}`:""}${cacBad&&convBad?"; ":""}${convBad?`conversion ${s.conv.toFixed(1)}% vs min ${st.minconv}%`:""}${capHit?"; test budget cap reached":""}. Stop, keep what you learned, and go back to step 3 to test the next market.`};
+  if(L.length>=2&&(cacBad||convBad)||capHit&&!(cacOk&&convOk))return {v:"🛑 KILL: stop spending here",c:"bad",red:true,t:`Your own pre-set signals say no: ${cacBad?`cost per sale ${s.cac?"€"+s.cac.toFixed(0):"(no sales yet)"} vs max €${st.maxcac}`:""}${cacBad&&convBad?"; ":""}${convBad?`conversion ${s.conv.toFixed(1)}% vs min ${st.minconv}%`:""}${capHit?"; test budget cap reached":""}. Stop, keep what you learned, and go back to Gut vs Data and test the next market.`};
   if(cacOk&&convOk&&L.length>=2)return {v:"🚀 SCALE: the signals say yes",c:"ok",t:"Both signals beat your targets for 2+ weeks. Increase budget step by step and keep the same kill signals."};
   if(cacOk&&convOk)return {v:"👍 Promising: run another week",c:"ok",t:"Good first week. One week is not a pattern; confirm it."};
   return {v:"🔄 PIVOT: change one thing",c:"warn",red:L.length>=2,t:"Mixed signals. Don't just spend more. Change <b>one</b> variable (channel, price, segment or product) and use your 'what surprised us' notes; that's emergent strategy at work."};
@@ -596,14 +705,14 @@ function renderS6(){
   <tr><td><b>Verdict</b></td><td><b>${v.v}</b>${st.esc.length?` · ⚠ ${st.esc.length} escalation override(s) logged`:""}</td></tr>
   </tbody></table>`;
 }
-$("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=DEF();save();go("s1")}};
+$("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=DEF();save();go("s0")}};
 
 /* ---------------- DEMO ---------------- */
 $("demoBtn").onclick=()=>{st=Object.assign(DEF(),{name:"Vilnius Thread",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
-  log:[{spent:"500",vis:"1800",sales:"4",note:"Most sales came from a Stockholm micro-influencer, not from ads"},{spent:"500",vis:"2100",sales:"5",note:"Buyers abandoned checkout without Klarna"}],step:"s1"});save();go("s2")};
+  log:[{spent:"500",vis:"1800",sales:"4",note:"Most sales came from a Stockholm micro-influencer, not from ads"},{spent:"500",vis:"2100",sales:"5",note:"Buyers abandoned checkout without Klarna"}],step:"s0"});save();go("s2")};
 
-function render(){({s1:renderS1,s2:renderS2,s3:renderS3,s4:renderS4,s5:renderS5,s6:renderS6})[st.step]()}
-go(st.step||"s1");
+function render(){({s0:renderS0,s1:renderS1,s2:renderS2,s3:renderS3,s4:renderS4,s5:renderS5,s6:renderS6})[st.step]()}
+go(st.step||"s0");
 </script>
 </body>
 </html>
