@@ -1,11 +1,11 @@
-# GutCheck vs Data
+# Kill Idea
 
 **ISM MNG304 · Topic 10 Hackathon · Challenge I1: Going abroad on a hunch**
 
-Gen Z founders often pick their first foreign market because of a TikTok trend or a friend who lives there, and then keep spending even when the signals say no. GutCheck helps a young Lithuanian start-up **choose** and **test** its first foreign market, both before and while it spends money there.
+Gen Z founders often pick their first foreign market because of a TikTok trend or a friend who lives there, and then keep spending even when the signals say no. Kill Idea helps a young Lithuanian start-up **choose** and **test** its first foreign market, both before and while it spends money there.
 
 ## How it works
-1. **Start-up and gut:** pick a product (clothing, cosmetics, food), a positioning (budget, mid, luxury) and a budget. Then rate countries by gut feeling only.
+1. **Start-up and gut:** name your brand, type what you sell (with a closest category for scoring), a positioning (budget, mid, luxury) and a budget. Then rate countries by gut feeling only; you can add your own countries and score them yourself.
 2. **Gut vs Data:** the app scores the same countries with PESTEL and Porter's Five Forces and shows the gap: "Your gut says UK #1. The data says #5." Every score is visible and editable.
 3. **SWOT → TOWS:** opportunities and threats come from the chosen market's scores. Crossing them with your strengths and weaknesses produces four strategies.
 4. **Rumelt check:** checks live whether your plan is a good strategy (diagnosis, guiding policy, coherent actions) or a bad one (fluff, goals only).

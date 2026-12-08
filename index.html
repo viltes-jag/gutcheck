@@ -3,18 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GutCheck: pick your first foreign market on data, not a hunch</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<title>Kill Idea: test your first foreign market before it kills your budget</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <meta name="theme-color" content="#0e0c0b">
 <style>
 :root{
   --bg:#0e0c0b;--card:#1a1614;--card2:#221c19;--ink:#f6f1ec;--muted:#9b918a;--line:#2f2723;
   --gut:#ff6d29;--data:#8fb0ff;--ok:#3ecf8e;--warn:#f5b83d;--bad:#ff5a4e;--chip:#2a2320;--r:22px;
-  --head:"Space Grotesk",system-ui,-apple-system,sans-serif;
+  --head:"Inter Tight","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#050404;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:#050404;color:var(--ink);font:15px/1.45 Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit}
 .app{position:relative;max-width:430px;margin:0 auto;height:100dvh;overflow-y:auto;overflow-x:hidden;
   background:radial-gradient(120% 55% at 50% -8%,rgba(255,109,41,.55),rgba(255,109,41,.08) 55%,transparent 75%),var(--bg);scrollbar-width:none}
 .app::-webkit-scrollbar{display:none}
@@ -25,14 +30,16 @@ html,body{margin:0;background:#050404;color:var(--ink);font:15px/1.45 system-ui,
 main{padding:6px 16px 110px}
 section{display:none;animation:in .35s ease} section.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.02em}
+h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.045em;font-weight:600}
+h2{text-transform:uppercase;line-height:1}
 
 /* top bars */
 .topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
 .topbar.home{background:none;position:relative}
 .iconbtn{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
 .ttl{flex:1;text-align:center;line-height:1.15}
-.ttl b{display:block;font:700 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ttl b{display:block;font:700 16px var(--head);letter-spacing:-.03em;text-transform:uppercase}
+.ttl b.brand{font-size:20px;letter-spacing:-.05em}
 .ttl span{font-size:12px;color:var(--muted)}
 .avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center;font:700 17px var(--head);flex:0 0 auto}
 
@@ -44,13 +51,15 @@ h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.02em}
 .spark{animation:tw 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 .spark.b{animation-delay:1.2s}
 @keyframes tw{50%{opacity:.35;transform:scale(.7)}}
-.appname{font:700 40px var(--head);text-align:center;margin:0}
+.appname{display:block;width:100%;font:700 42px/1 var(--head);letter-spacing:-.06em;text-transform:uppercase;text-align:center;margin:0;background:none;border:0;color:var(--ink);outline:none;padding:4px 0}
+.appname::placeholder{color:rgba(246,241,236,.45)}
+.brandhint{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 16px}
 .lvl{text-align:center;color:var(--muted);margin:2px 0 14px;font-size:15px}
 .lvl b{color:var(--ink);font:700 18px var(--head)}
 .xpbar{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);overflow:hidden}
 .xpbar div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a5c,var(--gut));transition:width .6s}
 .xpends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 2px 18px}
-.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:700 16px var(--head);letter-spacing:.08em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
+.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:700 17px var(--head);letter-spacing:-.02em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
 .rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .rounds button{aspect-ratio:1.15;border-radius:50%/46%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;font:600 12px system-ui}
 .rounds button span{color:var(--muted)}
@@ -78,7 +87,7 @@ textarea{min-height:76px;resize:vertical}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;color:var(--ink)}
 .pill.on{background:var(--ink);color:#000;border-color:var(--ink)}
-.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:700 15px var(--head);cursor:pointer;width:100%}
+.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:600 15px var(--head);letter-spacing:-.02em;cursor:pointer;width:100%}
 .btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:var(--bad);color:#fff}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -137,6 +146,21 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 .modal.on{display:flex}
 .modal .card{max-width:400px;width:100%}
 .mapt td:first-child{font-weight:700;white-space:nowrap;color:#ffb48a}
+.addc{display:flex;gap:8px;margin-top:10px}.addc input{flex:1}.addc .btn{width:auto;padding:12px 18px}
+.xbtn{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px}
+.stephd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.stephd h3{margin:0;font-size:18px;letter-spacing:-.04em}
+.num{width:28px;height:28px;border-radius:50%;background:var(--gut);color:#160a04;display:grid;place-items:center;font:700 14px var(--head);flex:0 0 auto}
+.sig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sig div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.sig span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.sig input{background:none!important;border:0!important;padding:0!important;font:600 22px var(--head)!important;letter-spacing:-.04em;width:100%}
+.wk{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.wkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:600 14px var(--head)}
+.wkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.wkg span{display:block;font-size:10.5px;color:var(--muted)}
+.wk input{padding:9px 10px!important;border-radius:10px!important;font-size:15px!important;background:var(--bg)!important}
+.vcard{border-width:1.5px}.vcard.bad{border-color:rgba(255,90,78,.55)}.vcard.ok{border-color:rgba(62,207,142,.55)}.vcard.warn{border-color:rgba(245,184,61,.55)}
+.vt{color:#d9d0c9;font-size:14px;margin:6px 0 10px}
 .foot{color:var(--muted);font-size:11px;text-align:center;padding:4px 8px 20px}
 @media print{.tabbar,.topbar,.btns,.model{display:none!important}section{display:block!important}.app{height:auto;overflow:visible;border:0}}
 </style>
@@ -146,37 +170,43 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 <div class="app" id="app">
 <div class="topbar home" id="homeTop">
   <button class="iconbtn" onclick="go('s6')" aria-label="Decision card"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="3"/><rect x="11" y="1" width="8" height="8" rx="3"/><rect x="1" y="11" width="8" height="8" rx="3"/><rect x="11" y="11" width="8" height="8" rx="3"/></svg></button>
-  <div class="ttl"><b>Team Beta · I1</b><span>go abroad on data ↑</span></div>
-  <div class="avatar" id="avatar">G</div>
+  <div class="ttl"><b class="brand">Kill Idea</b></div>
+  <div class="avatar" id="avatar">K</div>
 </div>
 <div class="topbar" id="top" style="display:none">
   <button class="iconbtn" id="backBtn" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="ttl"><b id="topTitle"></b><span id="topSub"></span></div>
-  <div class="avatar" id="avatar2" onclick="go('s0')" style="cursor:pointer">G</div>
+  <div class="avatar" id="avatar2" onclick="go('s0')" style="cursor:pointer">K</div>
 </div>
 <main>
 <section id="s0">
-  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="GutCheck logo"><defs><radialGradient id="og" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd2b0"/><stop offset=".35" stop-color="#ff8a45"/><stop offset=".75" stop-color="#c2410c"/><stop offset="1" stop-color="#3a1608"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".55"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="150" cy="150" r="148" fill="url(#glow)"/>
-    <g class="orb">
-      <circle cx="150" cy="150" r="96" fill="url(#og)"/>
-      <circle cx="150" cy="150" r="70" fill="rgba(20,8,3,.35)" stroke="#fff" stroke-width="3"/>
-      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M150 84v10M150 206v10M84 150h10M206 150h10"/></g>
-      <polygon points="150,98 166,150 134,150" fill="#fff"/>
-      <polygon points="150,202 166,150 134,150" fill="#160a04"/>
-      <circle cx="150" cy="150" r="7" fill="#fff"/>
-      <text x="150" y="80" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12">DATA</text>
-      <text x="150" y="232" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12" opacity=".75">GUT</text>
+  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="Kill Idea logo: glowing winged horse">
+    <defs>
+      <filter id="glo" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="soft"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="halo"/>
+        <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
+      </filter>
+      <radialGradient id="aura" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".35"/><stop offset=".6" stop-color="#ff6d29" stop-opacity=".1"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="150" cy="155" r="140" fill="url(#aura)"/>
+    <g class="orb" filter="url(#glo)" fill="#fdfaf6" stroke="#fdfaf6" stroke-linecap="round" stroke-linejoin="round" opacity=".96">
+      <path stroke-width="1.5" d="M160 146 C168 108 196 70 250 36 C248 56 244 66 238 76 C250 72 258 70 266 66 C258 84 250 94 240 102 C250 102 258 101 266 98 C254 116 236 128 214 134 C224 136 232 137 240 136 C224 150 200 158 176 160 Z"/>
+      <ellipse cx="176" cy="170" rx="50" ry="25" transform="rotate(-20 176 170)" stroke-width="0"/>
+      <path stroke-width="1.5" d="M100 74 L106 64 L110 79 C124 88 138 108 152 130 L170 150 L134 186 C122 170 106 150 94 133 C88 129 82 129 76 129 C67 129 60 125 60 119 C60 113 66 108 74 102 C84 94 92 86 100 74 Z"/>
+      <path fill="none" stroke-width="10" d="M134 180 L110 186 L104 210"/>
+      <path fill="none" stroke-width="10" d="M146 190 L126 204 L128 228"/>
+      <path fill="none" stroke-width="11" d="M208 174 C222 194 224 210 216 232 L210 262"/>
+      <path fill="none" stroke-width="11" d="M192 184 C198 204 190 222 184 240 L186 262"/>
+      <path fill="none" stroke-width="9" d="M222 156 C248 158 262 178 258 206 C256 220 250 230 244 236"/>
     </g>
-    <path class="spark" d="M58 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
-    <path class="spark b" d="M92 108 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
-    <path class="spark b" d="M240 196 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
-    <path class="spark" d="M262 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+    <path class="spark" d="M54 70 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fff"/>
+    <path class="spark b" d="M252 230 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff"/>
   </svg></div>
-  <h1 class="appname">GutCheck</h1>
-  <div class="lvl"><span id="homeStartup">Your start-up</span> · lv. <b id="lvl">0</b> <span>(<span id="lvlName">Pure hunch</span>)</span></div>
+  <input class="appname" id="brandIn" placeholder="(Your brand)" maxlength="24" aria-label="Your brand name">
+  <div class="brandhint">✎ tap to name your brand</div>
   <div class="xpbar"><div id="xpfill" style="width:0"></div></div>
-  <div class="xpends"><span>🎲 Hunch</span><span id="xpTxt">0 / 6 steps</span><span>Evidence 📊</span></div>
+  <div class="xpends"><span>🎲 Hunch</span><span id="xpTxt">lv. 0 · 0 / 6</span><span>Evidence 📊</span></div>
   <button class="cta" id="ctaBtn"><span>✦</span><span id="ctaTxt">START YOUR CHECK</span><span>✦</span></button>
   <div class="rounds">
     <button onclick="go('s2')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/></svg><span>Gut vs Data</span></button>
@@ -192,10 +222,12 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
   <div class="card">
     <h2>Your start-up</h2>
     <p class="lead">Tell us what you sell. Then you rank countries by gut feeling <b>before</b> seeing any data.</p>
-    <div class="btns" style="margin-top:0"><button class="btn sec" id="demoBtn">⚡ Load demo: luxury clothing, dreaming of the UK</button></div>
-    <label for="name">Start-up name</label>
+    <div class="btns" style="margin-top:0"><button class="btn sec" id="demoBtn">⚡ Load demo: luxury knitwear, dreaming of the UK</button></div>
+    <label for="name">Brand name</label>
     <input type="text" id="name" placeholder="e.g. Vilnius Thread">
-    <label>What do you sell?</label>
+    <label for="product">What do you sell?</label>
+    <input type="text" id="product" placeholder="Type it, e.g. handmade leather bags">
+    <label>Closest category <span class="muted">(used for the scoring)</span></label>
     <div class="pills" id="catPills"></div>
     <label>Positioning</label>
     <div class="pills" id="posPills"></div>
@@ -206,6 +238,7 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
     <h2>Your gut feeling</h2>
     <p class="lead">Pick the countries you are considering and rate each one by gut only (no research). Be honest, that's the point.</p>
     <div id="gutList"></div>
+    <div class="addc"><input type="text" id="newC" placeholder="Add your own country, e.g. Spain"><button class="btn" id="addC">Add</button></div>
     <label for="why">Why does your favourite country feel right?</label>
     <select id="why">
       <option value="tiktok">A trend looks big there on TikTok / Instagram</option>
@@ -292,47 +325,43 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 <!-- STEP 5 -->
 <section id="s5">
   <div class="card">
-    <h2>Test small, with a kill switch</h2>
-    <button class="model" data-th="rogers">Rogers: diffusion of innovations</button><button class="model" data-th="mintz">Mintzberg: deliberate vs emergent</button><button class="model" data-th="esc">Escalation of commitment</button>
-    <div class="theory" id="th-rogers">Everett Rogers: people adopt new things in waves: <b>innovators 2.5%</b>, <b>early adopters 13.5%</b>, early majority 34%, late majority 34%, laggards 16%. A new foreign brand should test with innovators and early adopters first, not "everyone in the UK".</div>
-    <div class="theory" id="th-mintz">Henry Mintzberg: the strategy you <b>planned</b> (deliberate) is rarely the strategy you end up with (realised). Part of it comes from <b>emergent</b> learning: patterns you only discover by acting. A test is how you let good emergent strategy in.</div>
-    <div class="theory" id="th-esc"><b>Escalation of commitment</b>: continuing to put money into a failing course of action because of what was already spent (sunk cost), ego or public commitment. The cure: set <b>kill criteria before</b> you start, and respect them.</div>
-    <h3 style="margin-top:8px">Who to test with first</h3>
+    <h2>Test small. Kill fast.</h2>
+    <p class="lead">Set your stop signals <b>before</b> you spend. Log each week. Let the numbers decide.</p>
+    <button class="model" data-th="rogers">Rogers</button><button class="model" data-th="mintz">Mintzberg</button><button class="model" data-th="esc">Escalation</button>
+    <div class="theory" id="th-rogers">Everett Rogers: people adopt new things in waves: <b>innovators 2.5%</b>, <b>early adopters 13.5%</b>, early majority 34%, late majority 34%, laggards 16%. Test with the first two groups, not "everyone in the country".</div>
+    <div class="theory" id="th-mintz">Henry Mintzberg: the strategy you <b>plan</b> (deliberate) is rarely the one you end up with. Part of it is <b>emergent</b>: learned by acting. Your weekly "what surprised us" notes capture it.</div>
+    <div class="theory" id="th-esc"><b>Escalation of commitment</b>: putting more money into a failing plan because of what you already spent. The cure: kill signals set <b>before</b> you start.</div>
+  </div>
+  <div class="card">
+    <div class="stephd"><span class="num">1</span><h3>Who you test with</h3></div>
     <div id="rogersSvg"></div>
-    <label for="seg">Describe your innovators and early adopters in this market</label>
-    <input type="text" id="seg">
+    <input type="text" id="seg" aria-label="Your innovators and early adopters">
   </div>
   <div class="card">
-    <h3>Deliberate plan: set your kill signals <u>before</u> spending</h3>
-    <div class="row">
-      <div><label for="cap">Test budget cap (€)</label><input type="number" id="cap" min="0" step="100"></div>
-      <div><label for="weeks">Test length (weeks)</label><input type="number" id="weeks" min="1" max="12"></div>
-      <div><label for="maxcac">Max cost per sale (€) we accept</label><input type="number" id="maxcac" min="1"></div>
-      <div><label for="minconv">Min conversion rate (%)</label><input type="number" id="minconv" min="0" step="0.1"></div>
+    <div class="stephd"><span class="num">2</span><h3>Kill signals</h3></div>
+    <div class="sig">
+      <div><span>Test budget (€)</span><input type="number" id="cap" min="0" step="100"></div>
+      <div><span>Weeks</span><input type="number" id="weeks" min="1" max="12"></div>
+      <div><span>Max € per sale</span><input type="number" id="maxcac" min="1"></div>
+      <div><span>Min conversion %</span><input type="number" id="minconv" min="0" step="0.1"></div>
     </div>
-    <label for="channel">Test channel</label>
-    <input type="text" id="channel">
-    <p class="muted" id="capNote"></p>
+    <p class="muted" id="capNote" style="margin:10px 0 0"></p>
   </div>
   <div class="card">
-    <h3>Results, week by week</h3>
-    <div style="overflow-x:auto"><table>
-      <thead><tr><th>Wk</th><th>Spent €</th><th>Visitors</th><th>Sales</th><th>What surprised us? (emergent)</th><th></th></tr></thead>
-      <tbody id="log"></tbody>
-    </table></div>
-    <div class="btns"><button class="btn sec" id="addWeek">+ Add week</button></div>
+    <div class="stephd"><span class="num">3</span><h3>Weekly results</h3></div>
+    <div id="log"></div>
+    <button class="btn sec" id="addWeek">+ Add week</button>
   </div>
-  <div class="card">
-    <h3>Decision</h3>
-    <div class="kpi"><div><b id="kSpent">€0</b><span>spent of cap</span></div><div><b id="kCac">-</b><span>cost per sale</span></div><div><b id="kConv">-</b><span>conversion</span></div></div>
+  <div class="card vcard" id="vcard">
+    <div class="stephd"><span class="num">4</span><h3>Verdict</h3></div>
     <div class="verdict" id="verdict"></div>
-    <div id="verdictTxt"></div>
+    <div class="kpi"><div><b id="kSpent">€0</b><span>spent</span></div><div><b id="kCac">-</b><span>€ per sale</span></div><div><b id="kConv">-</b><span>conversion</span></div></div>
+    <p class="vt" id="verdictTxt"></p>
     <div id="escBox"></div>
-    <div class="card" style="background:var(--card2);margin-top:12px">
-      <h3>Deliberate vs realised strategy</h3>
-      <p style="margin:0 0 6px"><b>Planned:</b> <span id="planned"></span></p>
-      <p style="margin:0"><b>Learned along the way:</b> <span id="learned"></span></p>
-    </div>
+    <details><summary>Planned vs learned <span class="muted">(Mintzberg)</span></summary>
+      <p style="margin:8px 0 6px;font-size:14px"><b>Planned:</b> <span id="planned"></span></p>
+      <p style="margin:0;font-size:14px"><b>Learned:</b> <span id="learned"></span></p>
+    </details>
     <div class="btns"><button class="btn" data-go="s6">See the decision card →</button></div>
   </div>
 </section>
@@ -357,7 +386,6 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 
 </main>
 <nav class="tabbar" id="tabs"></nav>
-<p class="foot">ISM MNG304 Topic 10 Hackathon · challenge I1. Scores are indicative class estimates, not professional advice. Nothing you type leaves your browser.</p>
 </div>
 
 <div class="modal" id="escModal"><div class="card">
@@ -370,7 +398,7 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 
 <script>
 /* ---------------- DATA ---------------- */
-const CATS={clothing:"Clothing",cosmetics:"Cosmetics",food:"Food & snacks"};
+const CATS={clothing:"Clothing",cosmetics:"Cosmetics",food:"Food & snacks",other:"Something else"};
 const POS={budget:"Budget",mid:"Mid-range",luxury:"Luxury"};
 const PF=[["P","Political"],["E","Economic"],["S","Social"],["T","Technological"],["En","Environmental"],["L","Legal"]];
 const FF=[["entry","Threat of new entrants"],["buyers","Buyer power"],["suppliers","Supplier power"],["subs","Threat of substitutes"],["rivalry","Rivalry"]];
@@ -431,7 +459,13 @@ const C={
   r:{clothing:5,cosmetics:4,food:3},
   comp:{clothing:"H&M, Boozt, Zalando, Nelly",clothingL:"Acne Studios, NK, Our Legacy",cosmetics:"Lyko, Kicks, Åhléns",food:"ICA, Coop, Willys"}}
 };
-const BASEF={clothing:{entry:4,buyers:4,suppliers:2,subs:3},cosmetics:{entry:3,buyers:4,suppliers:3,subs:2},food:{entry:3,buyers:4,suppliers:3,subs:4}};
+const BASEF={other:{entry:3,buyers:3,suppliers:3,subs:3},clothing:{entry:4,buyers:4,suppliers:2,subs:3},cosmetics:{entry:3,buyers:4,suppliers:3,subs:2},food:{entry:3,buyers:4,suppliers:3,subs:4}};
+const NOCOMP="Not in our data for this product: research local competitors (Google, marketplaces, Instagram)";
+for(const k in C){const r=C[k].r;r.other=Math.round((r.clothing+r.cosmetics+r.food)/3);C[k].comp.other=NOCOMP}
+function makeCustom(name){const n="your own research",p={};
+  [["P","political"],["E","economic"],["S","social"],["T","technological"],["En","environmental"],["L","legal"]].forEach(([f,w])=>p[f]=[3,"No built-in data: score this from "+n,"the "+w+" situation in "+name]);
+  return {n:name,f:"🌍",wealth:3,price:3,cost:3,custom:true,p,r:{clothing:3,cosmetics:3,food:3,other:3},comp:{clothing:NOCOMP,clothingL:NOCOMP,cosmetics:NOCOMP,food:NOCOMP,other:NOCOMP}}}
+const productLabel=()=>(st.product||"").trim()||CATS[st.cat].toLowerCase();
 const ENTRY_COST={1:2000,2:4000,3:7000,4:12000,5:20000};
 const STR={design:["Unique, recognisable design","our unique design"],cost:["Low production cost in Lithuania","low Lithuanian production costs"],social:["Strong social-media skills","our social-media skills"],lang:["Multilingual team","our multilingual team"],quality:["High product quality","our product quality"],eco:["Sustainable / local materials","our sustainable materials"]};
 const WEAK={brand:["Nobody knows our brand","zero brand awareness"],money:["Small budget","our small budget"],partner:["No local partner or contacts","having no local partner"],lang:["Don't speak the local language","no local-language content"],ops:["No experience with shipping / returns abroad","no cross-border logistics experience"]};
@@ -439,10 +473,11 @@ const WEAK={brand:["Nobody knows our brand","zero brand awareness"],money:["Smal
 /* ---------------- STATE ---------------- */
 const KEY="gutcheck-v1";
 const DEF=()=>({name:"",cat:"clothing",pos:"mid",budget:8000,gut:{UK:0,DE:0,PL:0,LV:0,FI:0,SE:0},sel:["UK","DE","PL","LV"],why:"tiktok",
-  edits:{},chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
+  edits:{},custom:[],product:"",chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
   seg:"",cap:null,weeks:4,maxcac:null,minconv:1.5,channel:"",log:[],esc:[],step:"s0"});
 let st;
 try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
+(st.custom||[]).forEach(c=>{C[c.k]=makeCustom(c.n)});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -487,8 +522,8 @@ $("backBtn").onclick=()=>go(ORDER[Math.max(0,ORDER.indexOf(st.step)-1)]);
 function renderTabs(){const cur=st.step==="s4"?"s3":st.step;$("tabs").innerHTML=TABS.map(id=>`<button class="${cur===id?"on":""}" onclick="go('${id}')" aria-label="${id==="s0"?"Home":TITLES[id][0]}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg></button>`).join("")}
 const LEVELS=["Pure hunch","Curious","Scout","Analyst","Strategist","Tester","Evidence-based"];
 function progress(){return [ (st.name||"").trim().length>0, Object.values(st.gut).some(v=>v>0), !!st.chosen&&st.step!=="s1"||!!st.chosen, st.tows!=null, (st.rumeltScore||0)>=5, st.log.some(r=>+r.spent||+r.vis)].filter(Boolean).length}
-function renderS0(){const n=progress();$("lvl").textContent=n;$("lvlName").textContent=LEVELS[n];$("xpfill").style.width=(n/6*100)+"%";$("xpTxt").textContent=n+" / 6 steps";
-  $("homeStartup").textContent=st.name||"Your start-up";const ini=(st.name||"G").trim()[0]?.toUpperCase()||"G";$("avatar").textContent=ini;$("avatar2").textContent=ini;
+function renderS0(){const n=progress();$("xpfill").style.width=(n/6*100)+"%";$("xpTxt").textContent="lv. "+n+" · "+LEVELS[n];
+  if(document.activeElement!==$("brandIn"))$("brandIn").value=st.name||"";const ini=(st.name||"K").trim()[0]?.toUpperCase()||"K";$("avatar").textContent=ini;$("avatar2").textContent=ini;
   $("ctaTxt").textContent=n===0?"START YOUR CHECK":n>=6?"VIEW DECISION CARD":"CONTINUE · LEVEL UP";
   $("ctaBtn").onclick=()=>go(n===0?"s1":n>=6?"s6":["s1","s1","s2","s3","s4","s5","s6"][n]);}
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -503,16 +538,22 @@ function pills(el,obj,key,multi){
     save();render()});
 }
 function renderS1(){
-  $("name").value=st.name;$("budget").value=st.budget;$("why").value=st.why;
+  if(document.activeElement!==$("name"))$("name").value=st.name;$("budget").value=st.budget;$("why").value=st.why;if(document.activeElement!==$("product"))$("product").value=st.product||"";
   pills("catPills",CATS,"cat");pills("posPills",POS,"pos");
   $("gutList").innerHTML=Object.keys(C).map(k=>{const on=st.sel.includes(k);return `<div class="ctry">
     <input type="checkbox" ${on?"checked":""} data-sel="${k}" aria-label="consider ${C[k].n}">
-    <span class="nm">${C[k].f} ${C[k].n}</span>
+    <span class="nm">${C[k].f} ${esc(C[k].n)}${C[k].custom?` <button class="xbtn" data-rm="${k}" aria-label="remove">✕</button>`:""}</span>
     <span class="stars" style="opacity:${on?1:.3}">${[1,2,3,4,5].map(n=>`<button data-c="${k}" data-n="${n}" class="${st.gut[k]>=n?"on":""}" aria-label="${n} stars">★</button>`).join("")}</span></div>`}).join("");
   $("gutList").querySelectorAll("[data-sel]").forEach(c=>c.onchange=()=>{const k=c.dataset.sel;st.sel=c.checked?[...st.sel,k]:st.sel.filter(x=>x!==k);if(st.sel.length<2&&!c.checked){st.sel.push(k);alert("Compare at least 2 countries.")}save();render()});
+  $("gutList").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const k=b.dataset.rm;st.custom=st.custom.filter(c=>c.k!==k);st.sel=st.sel.filter(x=>x!==k);delete st.gut[k];if(st.chosen===k)st.chosen=null;if(st.sel.length<2)st.sel.push(...Object.keys(C).filter(x=>!C[x].custom&&!st.sel.includes(x)).slice(0,2-st.sel.length));delete C[k];save();render()});
   $("gutList").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const k=b.dataset.c;st.gut[k]=+b.dataset.n;if(!st.sel.includes(k))st.sel.push(k);save();render()});
 }
 $("name").oninput=e=>{st.name=e.target.value;save()};
+$("product").oninput=e=>{st.product=e.target.value;save()};
+$("brandIn").oninput=e=>{st.name=e.target.value;save();const i=(st.name||"K").trim()[0]?.toUpperCase()||"K";$("avatar").textContent=i;$("avatar2").textContent=i};
+function addCountry(){const n=$("newC").value.trim();if(!n)return;if(Object.values(C).some(c=>c.n.toLowerCase()===n.toLowerCase())){alert(n+" is already in the list.");return}
+  const k="X"+Date.now().toString(36);st.custom.push({k,n});C[k]=makeCustom(n);st.gut[k]=0;st.sel.push(k);$("newC").value="";save();render()}
+$("addC").onclick=addCountry;$("newC").onkeydown=e=>{if(e.key==="Enter")addCountry()};
 $("budget").oninput=e=>{st.budget=+e.target.value;save()};
 $("why").onchange=e=>{st.why=e.target.value;save()};
 
@@ -542,7 +583,8 @@ function renderS2(){
     const comp=(st.pos==="luxury"&&st.cat==="clothing")?C[k].comp.clothingL:C[k].comp[st.cat];
     return `<details data-k="${k}" ${open.includes(k)?"open":""}><summary>${C[k].f} ${C[k].n}: ${s.total}/100</summary>
     <p class="muted" style="margin:6px 0">PESTEL ${s.pe.toFixed(1)}/5 · Five Forces attractiveness ${s.fa.toFixed(1)}/5 · ${POS[st.pos]} fit ${s.fit}/5 · Budget ${budgetOk(k)?"covers entry ✅":"too small for entry (~€"+ENTRY_COST[C[k].cost].toLocaleString()+") ⚠"}</p>
-    <p style="margin:6px 0;font-size:14px"><b>Main competitors (${CATS[st.cat]}${st.pos==="luxury"&&st.cat==="clothing"?", luxury":""}):</b> ${comp}</p>
+    ${C[k].custom?`<div class="alert info">No built-in data for ${esc(C[k].n)}: every score starts neutral (3). Move the sliders using your own research.</div>`:""}
+    <p style="margin:6px 0;font-size:14px"><b>Main competitors (${esc(productLabel())}${st.pos==="luxury"&&st.cat==="clothing"?", luxury":""}):</b> ${comp}</p>
     <h4 style="margin:10px 0 0">PESTEL <span class="muted">(5 = helps you)</span></h4>
     ${PF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${pScore(k,f)}" data-k="${k}" data-p="${f}"> <span class="sc">${pScore(k,f)}</span></span><span class="note">${C[k].p[f][1]}</span></div>`).join("")}
     <h4 style="margin:10px 0 0">Five Forces <span class="muted">(5 = very tough)</span></h4>
@@ -654,13 +696,12 @@ function renderS5(){
   $("rogersSvg").innerHTML=rogersSvg();
   if(st.cap==null)st.cap=Math.round((+st.budget||0)*0.2/100)*100||500;
   if(st.maxcac==null)st.maxcac=st.pos==="luxury"?60:st.pos==="budget"?12:25;
-  if(!st.seg)st.seg=st.cat==="clothing"?(st.pos==="luxury"?`Fashion-forward 22–35 year-olds in ${k==="UK"?"London":"the capital"} who follow niche designers on Instagram`:`Students and young professionals in the capital who buy from new brands on TikTok`):`Early adopters in the capital who try new ${CATS[st.cat].toLowerCase()} brands online`;
-  if(!st.channel)st.channel=st.cat==="food"?"Marketplace listing + 3 micro-influencers":"Instagram/TikTok ads + 3 micro-influencers → own web shop";
-  ["seg","cap","weeks","maxcac","minconv","channel"].forEach(id=>{if(document.activeElement!==$(id))$(id).value=st[id]});
-  $("capNote").textContent=`Rule of thumb used: test with ~20% of your €${(+st.budget||0).toLocaleString()} budget. The other 80% is only unlocked if the signals say SCALE.`;
+  if(!st.seg)st.seg=st.cat==="clothing"?(st.pos==="luxury"?`Fashion-forward 22–35 year-olds in ${k==="UK"?"London":"the capital"} who follow niche designers on Instagram`:`Students and young professionals in the capital who buy from new brands on TikTok`):`Early adopters in the capital who try new ${productLabel()} brands online`;
+  ["seg","cap","weeks","maxcac","minconv"].forEach(id=>{if(document.activeElement!==$(id))$(id).value=st[id]});
+  $("capNote").textContent=`Tip: test with ~20% of your €${(+st.budget||0).toLocaleString()} budget. Unlock the rest only on SCALE.`;
   if(!st.log.length)st.log=[{spent:"",vis:"",sales:"",note:""}];
   const act=document.activeElement,aid=act&&act.dataset?act.dataset.r+"-"+act.dataset.f:null;
-  $("log").innerHTML=st.log.map((r,i)=>`<tr><td>${i+1}</td>${["spent","vis","sales"].map(f=>`<td><input type="number" min="0" style="width:80px" data-r="${i}" data-f="${f}" value="${esc(r[f])}"></td>`).join("")}<td><input type="text" style="min-width:160px" data-r="${i}" data-f="note" value="${esc(r.note)}"></td><td><button class="btn sec" style="padding:4px 8px" data-del="${i}" aria-label="delete week">✕</button></td></tr>`).join("");
+  $("log").innerHTML=st.log.map((r,i)=>`<div class="wk"><div class="wkh">Week ${i+1}<button class="xbtn" data-del="${i}" aria-label="delete week">✕</button></div><div class="wkg">${[["spent","€ spent"],["vis","Visitors"],["sales","Sales"]].map(([f,l])=>`<label style="margin:0"><span>${l}</span><input type="number" min="0" inputmode="numeric" data-r="${i}" data-f="${f}" value="${esc(r[f])}"></label>`).join("")}</div><input type="text" placeholder="What surprised us?" data-r="${i}" data-f="note" value="${esc(r.note)}"></div>`).join("");
   $("log").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{st.log[+inp.dataset.r][inp.dataset.f]=inp.value;save();renderDecision()});
   $("log").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{st.log.splice(+b.dataset.del,1);save();renderS5()});
   if(aid){const el=$("log").querySelector(`[data-r="${aid.split("-")[0]}"][data-f="${aid.split("-")[1]}"]`);if(el)el.focus()}
@@ -672,15 +713,15 @@ function renderDecision(){
   $("kCac").textContent=s.cac==null?"-":"€"+s.cac.toFixed(0);$("kCac").style.color=s.cac==null?"":s.cac<=st.maxcac?"var(--ok)":"var(--bad)";
   $("kConv").textContent=s.conv==null?"-":s.conv.toFixed(1)+"%";$("kConv").style.color=s.conv==null?"":s.conv>=st.minconv?"var(--ok)":"var(--bad)";
   $("verdict").textContent=v.v;
-  $("verdictTxt").innerHTML=`<div class="alert ${v.c}">${v.t}</div>`;
-  $("escBox").innerHTML=(v.red?`<button class="btn red" id="keepGoing">I want to keep spending anyway</button>`:"")+(st.esc.length?`<div class="alert warn" style="margin-top:8px"><b>Overrides logged: ${st.esc.length}.</b> ${st.esc.map(e=>`<br>• €${e.spent} already spent: "${esc(e.why)}"`).join("")}</div>`:"");
+  $("verdictTxt").innerHTML=v.t;$("vcard").className="card vcard "+v.c;
+  $("escBox").innerHTML=(v.red?`<button class="btn red" id="keepGoing" style="margin-bottom:8px">Keep spending anyway?</button>`:"")+(st.esc.length?`<div class="alert warn" style="margin-top:8px"><b>Overrides logged: ${st.esc.length}.</b> ${st.esc.map(e=>`<br>• €${e.spent} already spent: "${esc(e.why)}"`).join("")}</div>`:"");
   if($("keepGoing"))$("keepGoing").onclick=()=>{$("escTxt").innerHTML=`You have spent <b>€${s.spent.toLocaleString()}</b>. That money is gone <b>whether you continue or not</b>; it is a sunk cost and should not influence the decision. Your own kill signals, set before you started, say stop. Founders who "just give it one more month" are showing <b>escalation of commitment</b>.`;$("escWhy").value="";$("escModal").classList.add("on")};
   const k=st.chosen;
   $("planned").textContent=(st.towsOpts&&st.tows!=null?st.towsOpts[st.tows][1]:st.policy)||"(pick a TOWS strategy in step 4)";
   const notes=st.log.map(r=>r.note).filter(Boolean);
   $("learned").textContent=notes.length?notes.join(" · "):"(fill 'what surprised us' in the weekly log; this is where emergent strategy appears)";
 }
-["seg","channel"].forEach(id=>$(id).oninput=e=>{st[id]=e.target.value;save()});
+$("seg").oninput=e=>{st.seg=e.target.value;save()};
 ["cap","weeks","maxcac","minconv"].forEach(id=>$(id).oninput=e=>{st[id]=+e.target.value;save();renderDecision()});
 $("addWeek").onclick=()=>{st.log.push({spent:"",vis:"",sales:"",note:""});save();renderS5()};
 $("escGo").onclick=()=>{const w=$("escWhy").value.trim();if(w.length<15){alert("Write the new evidence (at least a sentence). 'We already spent so much' doesn't count.");return}
@@ -691,8 +732,8 @@ $("escStop").onclick=()=>$("escModal").classList.remove("on");
 /* ---------------- STEP 6 ---------------- */
 function renderS6(){
   const d=ranked(),g=gutRanked(),k=st.chosen||d[0].k,v=verdict(),s=stats();
-  $("cardOut").innerHTML=`<h2>Market decision card: ${esc(st.name)||"our start-up"}</h2>
-  <p class="muted">${POS[st.pos]} ${CATS[st.cat].toLowerCase()} · budget €${(+st.budget||0).toLocaleString()} · ${new Date().toLocaleDateString("en-GB")}</p>
+  $("cardOut").innerHTML=`<h2>Decision card: ${esc(st.name)||"our brand"}</h2>
+  <p class="muted">${POS[st.pos]} ${esc(productLabel())} · budget €${(+st.budget||0).toLocaleString()} · ${new Date().toLocaleDateString("en-GB")}</p>
   <table><tbody>
   <tr><td><b>Gut pick</b></td><td>${C[g[0].k].f} ${C[g[0].k].n} (because of ${esc(document.querySelector('#why option[value="'+st.why+'"]').textContent.toLowerCase())})</td></tr>
   <tr><td><b>Data pick</b></td><td>${C[d[0].k].f} ${C[d[0].k].n}, ${d[0].s}/100 (PESTEL + Five Forces)</td></tr>
@@ -708,7 +749,7 @@ function renderS6(){
 $("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=DEF();save();go("s0")}};
 
 /* ---------------- DEMO ---------------- */
-$("demoBtn").onclick=()=>{st=Object.assign(DEF(),{name:"Vilnius Thread",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
+$("demoBtn").onclick=()=>{st=Object.assign(DEF(),{name:"Vilnius Thread",product:"luxury knitwear",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
   log:[{spent:"500",vis:"1800",sales:"4",note:"Most sales came from a Stockholm micro-influencer, not from ads"},{spent:"500",vis:"2100",sales:"5",note:"Buyers abandoned checkout without Klarna"}],step:"s0"});save();go("s2")};
 
 function render(){({s0:renderS0,s1:renderS1,s2:renderS2,s3:renderS3,s4:renderS4,s5:renderS5,s6:renderS6})[st.step]()}
