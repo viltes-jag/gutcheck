@@ -4,12 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kill Idea: test your first foreign market before it kills your budget</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/600.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter-tight@5/700.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <meta name="theme-color" content="#0e0c0b">
 <style>
 :root{
@@ -30,18 +29,19 @@ button,input,select,textarea{font-family:inherit}
 main{padding:6px 16px 110px}
 section{display:none;animation:in .35s ease} section.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.045em;font-weight:600}
-h2{text-transform:uppercase;line-height:1}
+h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.035em;font-weight:500}
+h2{font-weight:400;font-size:28px;line-height:1.05}
+h3{font-weight:500}
 
 /* top bars */
 .topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
 .topbar.home{background:none;position:relative}
 .iconbtn{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
 .ttl{flex:1;text-align:center;line-height:1.15}
-.ttl b{display:block;font:700 16px var(--head);letter-spacing:-.03em;text-transform:uppercase}
-.ttl b.brand{font-size:20px;letter-spacing:-.05em}
+.ttl b{display:block;font:500 16px var(--head);letter-spacing:-.02em;text-transform:uppercase}
+.ttl b.brand{font-size:19px;font-weight:500;letter-spacing:.02em}
 .ttl span{font-size:12px;color:var(--muted)}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center;font:700 17px var(--head);flex:0 0 auto}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center;font:500 18px var(--head);flex:0 0 auto}
 
 /* home */
 .hero{position:relative;height:300px;display:grid;place-items:center;margin-top:-6px}
@@ -51,7 +51,8 @@ h2{text-transform:uppercase;line-height:1}
 .spark{animation:tw 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 .spark.b{animation-delay:1.2s}
 @keyframes tw{50%{opacity:.35;transform:scale(.7)}}
-.appname{display:block;width:100%;font:700 42px/1 var(--head);letter-spacing:-.06em;text-transform:uppercase;text-align:center;margin:0;background:none;border:0;color:var(--ink);outline:none;padding:4px 0}
+.appname{display:block;width:100%;font:300 46px/1.05 var(--head);letter-spacing:-.045em;text-align:center;margin:0;background:none;border:0;color:var(--ink);outline:none;padding:4px 0}
+.lang{font:500 14px var(--head);letter-spacing:.04em}
 .appname::placeholder{color:rgba(246,241,236,.45)}
 .brandhint{text-align:center;color:var(--muted);font-size:12px;margin:2px 0 16px}
 .lvl{text-align:center;color:var(--muted);margin:2px 0 14px;font-size:15px}
@@ -59,7 +60,7 @@ h2{text-transform:uppercase;line-height:1}
 .xpbar{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);overflow:hidden}
 .xpbar div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a5c,var(--gut));transition:width .6s}
 .xpends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 2px 18px}
-.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:700 17px var(--head);letter-spacing:-.02em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
+.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:500 16px var(--head);letter-spacing:.02em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
 .rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .rounds button{aspect-ratio:1.15;border-radius:50%/46%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;font:600 12px system-ui}
 .rounds button span{color:var(--muted)}
@@ -87,7 +88,7 @@ textarea{min-height:76px;resize:vertical}
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pill{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;color:var(--ink)}
 .pill.on{background:var(--ink);color:#000;border-color:var(--ink)}
-.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:600 15px var(--head);letter-spacing:-.02em;cursor:pointer;width:100%}
+.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:500 15px var(--head);letter-spacing:-.01em;cursor:pointer;width:100%}
 .btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:var(--bad);color:#fff}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -111,9 +112,9 @@ textarea{min-height:76px;resize:vertical}
 .bars .b{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;margin:8px 0;font-size:12px}
 .bars .track{height:8px;background:var(--chip);border-radius:6px;overflow:hidden}
 .bars .fill{height:100%;border-radius:6px}
-.reveal{font-size:21px;font-weight:700;margin:6px 0 10px;line-height:1.2}
+.reveal{font-size:21px;font-weight:400;margin:6px 0 10px;line-height:1.2}
 .gauge{text-align:center;margin:-4px 0 4px}
-.gauge .big{font:700 46px var(--head);margin-top:-78px}
+.gauge .big{font:300 50px var(--head);margin-top:-78px}
 .gauge .big small{font-size:18px;color:var(--muted)}
 details{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--card2)}
 summary{cursor:pointer;font-weight:700}
@@ -129,7 +130,7 @@ summary{cursor:pointer;font-weight:700}
 .q.s{background:rgba(62,207,142,.1)}.q.w{background:rgba(255,90,78,.1)}.q.o{background:rgba(143,176,255,.1)}.q.t{background:rgba(245,184,61,.1)}
 .tows .opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;margin:8px 0;cursor:pointer;background:var(--card2);font-size:14px}
 .tows .opt.on{border-color:var(--gut);box-shadow:0 0 0 1px var(--gut) inset;background:rgba(255,109,41,.08)}
-.tows .tag{font:700 11px var(--head);background:var(--gut);color:#160a04;border-radius:8px;padding:3px 7px;flex:0 0 auto}
+.tows .tag{font:500 11px var(--head);background:var(--gut);color:#160a04;border-radius:8px;padding:3px 7px;flex:0 0 auto}
 .check{padding-left:0}.check li{margin:6px 0;font-size:14px;list-style:none}
 .meter{height:12px;background:var(--chip);border-radius:99px;overflow:hidden;margin:6px 0}
 .meter div{height:100%;border-radius:99px;transition:width .4s}
@@ -137,10 +138,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{color:var(--muted);font-weight:600;font-size:12px}
 td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!important}
-.verdict{font-size:23px;font-weight:700;margin:6px 0}
+.verdict{font-size:23px;font-weight:500;margin:6px 0}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
 .kpi div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
-.kpi b{display:block;font:700 18px var(--head)}
+.kpi b{display:block;font:500 18px var(--head)}
 .kpi span{font-size:11px;color:var(--muted)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal.on{display:flex}
@@ -149,11 +150,11 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 .addc{display:flex;gap:8px;margin-top:10px}.addc input{flex:1}.addc .btn{width:auto;padding:12px 18px}
 .xbtn{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 4px}
 .stephd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.stephd h3{margin:0;font-size:18px;letter-spacing:-.04em}
-.num{width:28px;height:28px;border-radius:50%;background:var(--gut);color:#160a04;display:grid;place-items:center;font:700 14px var(--head);flex:0 0 auto}
+.num{width:28px;height:28px;border-radius:50%;background:var(--gut);color:#160a04;display:grid;place-items:center;font:500 14px var(--head);flex:0 0 auto}
 .sig{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sig div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 .sig span{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
-.sig input{background:none!important;border:0!important;padding:0!important;font:600 22px var(--head)!important;letter-spacing:-.04em;width:100%}
+.sig input{background:none!important;border:0!important;padding:0!important;font:400 24px var(--head)!important;letter-spacing:-.04em;width:100%}
 .wk{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .wkh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:600 14px var(--head)}
 .wkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
@@ -169,7 +170,7 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 <body>
 <div class="app" id="app">
 <div class="topbar home" id="homeTop">
-  <button class="iconbtn" onclick="go('s6')" aria-label="Decision card"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="3"/><rect x="11" y="1" width="8" height="8" rx="3"/><rect x="1" y="11" width="8" height="8" rx="3"/><rect x="11" y="11" width="8" height="8" rx="3"/></svg></button>
+  <button class="iconbtn lang" id="langBtn" aria-label="Change language / Keisti kalbą">EN</button>
   <div class="ttl"><b class="brand">Kill Idea</b></div>
   <div class="avatar" id="avatar">K</div>
 </div>
@@ -180,28 +181,24 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
 </div>
 <main>
 <section id="s0">
-  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="Kill Idea logo: glowing winged horse">
+  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="Kill Idea logo: glowing unicorn">
     <defs>
       <filter id="glo" x="-40%" y="-40%" width="180%" height="180%">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="1.3" result="soft"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="halo"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="soft"/>
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="halo"/>
         <feMerge><feMergeNode in="halo"/><feMergeNode in="soft"/></feMerge>
       </filter>
-      <radialGradient id="aura" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".35"/><stop offset=".6" stop-color="#ff6d29" stop-opacity=".1"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient>
+      <radialGradient id="aura" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".38"/><stop offset=".6" stop-color="#ff6d29" stop-opacity=".1"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient>
+      <linearGradient id="uniFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3e9e1"/></linearGradient>
     </defs>
-    <circle cx="150" cy="155" r="140" fill="url(#aura)"/>
-    <g class="orb" filter="url(#glo)" fill="#fdfaf6" stroke="#fdfaf6" stroke-linecap="round" stroke-linejoin="round" opacity=".96">
-      <path stroke-width="1.5" d="M160 146 C168 108 196 70 250 36 C248 56 244 66 238 76 C250 72 258 70 266 66 C258 84 250 94 240 102 C250 102 258 101 266 98 C254 116 236 128 214 134 C224 136 232 137 240 136 C224 150 200 158 176 160 Z"/>
-      <ellipse cx="176" cy="170" rx="50" ry="25" transform="rotate(-20 176 170)" stroke-width="0"/>
-      <path stroke-width="1.5" d="M100 74 L106 64 L110 79 C124 88 138 108 152 130 L170 150 L134 186 C122 170 106 150 94 133 C88 129 82 129 76 129 C67 129 60 125 60 119 C60 113 66 108 74 102 C84 94 92 86 100 74 Z"/>
-      <path fill="none" stroke-width="10" d="M134 180 L110 186 L104 210"/>
-      <path fill="none" stroke-width="10" d="M146 190 L126 204 L128 228"/>
-      <path fill="none" stroke-width="11" d="M208 174 C222 194 224 210 216 232 L210 262"/>
-      <path fill="none" stroke-width="11" d="M192 184 C198 204 190 222 184 240 L186 262"/>
-      <path fill="none" stroke-width="9" d="M222 156 C248 158 262 178 258 206 C256 220 250 230 244 236"/>
+    <circle cx="150" cy="152" r="140" fill="url(#aura)"/>
+    <g class="orb" filter="url(#glo)">
+      <path fill="url(#uniFill)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M200 20 L174 95 Q184 100 193 107 Q210 118 222 131 Q228 135 227 141 Q226 147 220 148 L209 148 Q190 147 174 146 Q176 162 181 177 Q188 200 192 226 Q193 252 189 278 L171 280 Q166 262 159 245 Q146 228 129 215 Q112 204 103 192 Q96 182 96 170 Q86 168 75 160 Q84 157 92 153 Q92 146 94 140 Q93 133 96 127 Q102 118 110 112 Q116 108 122 105 Q115 90 112 73 Q127 79 140 88 Q139 84 138 81 Q143 78 148 79 Q151 83 154 88 Z"/>
+      <path fill="url(#uniFill)" stroke="#fff" stroke-width="1" stroke-linejoin="round" d="M124 104 Q100 106 84 124 Q98 122 106 124 Q88 136 78 158 Q92 150 102 149 Q88 166 90 190 Q100 172 112 164 Q108 182 116 200 Q120 178 132 166 Z"/>
     </g>
-    <path class="spark" d="M54 70 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fff"/>
-    <path class="spark b" d="M252 230 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff"/>
+    <path class="spark" d="M68 70 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#fff"/>
+    <path class="spark b" d="M238 196 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff"/>
+    <path class="spark" d="M226 52 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff"/>
   </svg></div>
   <input class="appname" id="brandIn" placeholder="(Your brand)" maxlength="24" aria-label="Your brand name">
   <div class="brandhint">✎ tap to name your brand</div>
@@ -473,7 +470,7 @@ const WEAK={brand:["Nobody knows our brand","zero brand awareness"],money:["Smal
 /* ---------------- STATE ---------------- */
 const KEY="gutcheck-v1";
 const DEF=()=>({name:"",cat:"clothing",pos:"mid",budget:8000,gut:{UK:0,DE:0,PL:0,LV:0,FI:0,SE:0},sel:["UK","DE","PL","LV"],why:"tiktok",
-  edits:{},custom:[],product:"",chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
+  edits:{},custom:[],lang:"en",product:"",chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
   seg:"",cap:null,weeks:4,maxcac:null,minconv:1.5,channel:"",log:[],esc:[],step:"s0"});
 let st;
 try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
@@ -746,14 +743,70 @@ function renderS6(){
   <tr><td><b>Verdict</b></td><td><b>${v.v}</b>${st.esc.length?` · ⚠ ${st.esc.length} escalation override(s) logged`:""}</td></tr>
   </tbody></table>`;
 }
-$("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=DEF();save();go("s0")}};
+$("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=Object.assign(DEF(),{lang:st.lang});save();go("s0")}};
 
 /* ---------------- DEMO ---------------- */
-$("demoBtn").onclick=()=>{st=Object.assign(DEF(),{name:"Vilnius Thread",product:"luxury knitwear",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
+$("demoBtn").onclick=()=>{st=Object.assign(DEF(),{lang:st.lang,name:"Vilnius Thread",product:"luxury knitwear",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
   log:[{spent:"500",vis:"1800",sales:"4",note:"Most sales came from a Stockholm micro-influencer, not from ads"},{spent:"500",vis:"2100",sales:"5",note:"Buyers abandoned checkout without Klarna"}],step:"s0"});save();go("s2")};
 
 function render(){({s0:renderS0,s1:renderS1,s2:renderS2,s3:renderS3,s4:renderS4,s5:renderS5,s6:renderS6})[st.step]()}
-go(st.step||"s0");
+/* ---------------- LANGUAGE (EN / LT) ---------------- */
+const LT={
+"Kill Idea":"Kill Idea","(Your brand)":"(Tavo ženklas)","Your gut says":"Tavo nuojauta sako",". The data says it's":". Duomenys sako:","Hunch alert:":"Nuojautos signalas:","Main competitors":"Pagrindiniai konkurentai","Test small, with a kill switch":"Testuok mažai, su stabdžiu","START YOUR CHECK":"PRADĖK PATIKRĄ","CONTINUE · LEVEL UP":"TĘSK · KILK LYGĮ","VIEW DECISION CARD":"ŽIŪRĖK SPRENDIMO KORTELĘ",
+"✎ tap to name your brand":"✎ paliesk ir įrašyk savo prekės ženklą","🎲 Hunch":"🎲 Nuojauta","Evidence 📊":"Įrodymai 📊",
+"Gut vs Data":"Nuojauta prieš duomenis","Strategy":"Strategija","Test & kill":"Testuok ir stabdyk",
+"Pick your first foreign market on evidence, not a TikTok hunch.":"Rinkis pirmą užsienio rinką pagal įrodymus, ne pagal TikTok nuojautą.",
+"Pure hunch":"Gryna nuojauta","Curious":"Smalsus","Scout":"Žvalgas","Analyst":"Analitikas","Strategist":"Strategas","Tester":"Testuotojas","Evidence-based":"Pagrįsta įrodymais",
+"Your start-up":"Tavo startuolis","step 1 of 6":"1 žingsnis iš 6","step 2 · PESTEL + Five Forces":"2 žingsnis · PESTEL + Penkios jėgos","SWOT → TOWS":"SWOT → TOWS","step 3 of 6":"3 žingsnis iš 6","Strategy check":"Strategijos patikra","step 4 · Rumelt":"4 žingsnis · Rumelt","step 5 · Rogers · Mintzberg":"5 žingsnis · Rogers · Mintzberg","Decision card":"Sprendimo kortelė","step 6 of 6":"6 žingsnis iš 6",
+"Tell us what you sell. Then you rank countries by gut feeling":"Papasakok, ką parduodi. Tada įvertink šalis pagal nuojautą","before":"prieš","seeing any data.":"pamatydamas duomenis.",
+"⚡ Load demo: luxury knitwear, dreaming of the UK":"⚡ Demo: prabangūs megztiniai, svajonė – JK","Brand name":"Prekės ženklas","What do you sell?":"Ką parduodi?","Type it, e.g. handmade leather bags":"Įrašyk, pvz. rankų darbo odinės rankinės",
+"Closest category":"Artimiausia kategorija","(used for the scoring)":"(naudojama vertinimui)","Clothing":"Drabužiai","Cosmetics":"Kosmetika","Food & snacks":"Maistas ir užkandžiai","Something else":"Kita",
+"Positioning":"Pozicionavimas","Budget":"Pigu","Mid-range":"Vidutinė klasė","Luxury":"Prabanga","Money you can spend on the first foreign market (€)":"Kiek gali išleisti pirmai užsienio rinkai (€)",
+"Your gut feeling":"Tavo nuojauta","Pick the countries you are considering and rate each one by gut only (no research). Be honest, that's the point.":"Pažymėk svarstomas šalis ir įvertink kiekvieną tik pagal nuojautą (be tyrimų). Būk sąžiningas – tame ir esmė.",
+"Add your own country, e.g. Spain":"Pridėk savo šalį, pvz. Ispanija","Add":"Pridėti","Why does your favourite country feel right?":"Kodėl mėgstamiausia šalis atrodo tinkama?",
+"A trend looks big there on TikTok / Instagram":"Ten populiari tendencija TikTok / Instagram","A friend or family member lives there":"Ten gyvena draugas ar giminaitis","I visited and liked it":"Lankiausi ir patiko","It's a big, famous market":"Tai didelė, žinoma rinka","We already researched data: size, competitors, rules":"Jau ištyrėme duomenis: dydį, konkurentus, taisykles",
+"See what the data says →":"Žiūrėk, ką sako duomenys →",
+"Your gut":"Tavo nuojauta","hunch":"nuojauta","The data":"Duomenys","evidence":"įrodymai","Best market by data:":"Geriausia rinka pagal duomenis:",
+"Why? Open any country to see and":"Kodėl? Atidaryk šalį ir pamatyk bei","edit":"keisk","the evidence":"įrodymus",
+"Choose your first market":"Pasirink pirmą rinką","Build the strategy →":"Kurk strategiją →","You're following the evidence.":"Seki įrodymus.",
+"Political":"Politiniai","Economic":"Ekonominiai","Social":"Socialiniai","Technological":"Technologiniai","Environmental":"Aplinkos","Legal":"Teisiniai",
+"Threat of new entrants":"Naujų dalyvių grėsmė","Buyer power":"Pirkėjų galia","Supplier power":"Tiekėjų galia","Threat of substitutes":"Pakaitalų grėsmė","Rivalry":"Konkurencija",
+"SWOT → TOWS for":"SWOT → TOWS rinkai:","Strengths":"Stiprybės","Weaknesses":"Silpnybės","Opportunities":"Galimybės","Threats":"Grėsmės",
+"TOWS strategies: pick the one you will actually follow":"TOWS strategijos: pasirink tą, kurios iš tikrųjų laikysiesi","Check if it's a real strategy →":"Patikrink, ar tai tikra strategija →",
+"Unique, recognisable design":"Unikalus, atpažįstamas dizainas","Low production cost in Lithuania":"Maži gamybos kaštai Lietuvoje","Strong social-media skills":"Stiprūs socialinių tinklų įgūdžiai","Multilingual team":"Daugiakalbė komanda","High product quality":"Aukšta produkto kokybė","Sustainable / local materials":"Tvarios / vietinės medžiagos",
+"Nobody knows our brand":"Niekas nežino mūsų ženklo","Small budget":"Mažas biudžetas","No local partner or contacts":"Nėra vietinio partnerio ar kontaktų","Don't speak the local language":"Nekalbame vietine kalba","No experience with shipping / returns abroad":"Nėra siuntimo / grąžinimų užsienyje patirties",
+"Good strategy or bad strategy?":"Gera ar bloga strategija?","Diagnosis: what is the one critical challenge in this market?":"Diagnozė: koks vienas svarbiausias iššūkis šioje rinkoje?","Guiding policy: our overall approach":"Vedanti politika: mūsų bendras požiūris","Coherent actions: concrete steps with a number or date":"Nuoseklūs veiksmai: konkretūs žingsniai su skaičiumi ar data",
+"Plan a small test before spending big →":"Suplanuok mažą testą prieš išleisdamas daug →",
+"Test small. Kill fast.":"Testuok mažai. Stabdyk greitai.","Set your stop signals":"Nusistatyk stabdymo signalus","you spend. Log each week. Let the numbers decide.":"išleisdamas. Fiksuok kiekvieną savaitę. Tegul sprendžia skaičiai.",
+"Who you test with":"Su kuo testuoji","Kill signals":"Stabdymo signalai","Test budget (€)":"Testo biudžetas (€)","Weeks":"Savaitės","Max € per sale":"Maks. € už pardavimą","Min conversion %":"Min. konversija %",
+"Weekly results":"Savaitės rezultatai","+ Add week":"+ Pridėti savaitę","€ spent":"€ išleista","Visitors":"Lankytojai","Sales":"Pardavimai","What surprised us?":"Kas mus nustebino?",
+"Verdict":"Verdiktas","spent":"išleista","€ per sale":"€ už pardavimą","conversion":"konversija","Planned vs learned":"Planuota prieš išmokta","(Mintzberg)":"(Mintzberg)","Planned:":"Planuota:","Learned:":"Išmokta:",
+"See the decision card →":"Žiūrėk sprendimo kortelę →","Keep spending anyway?":"Vis tiek leisti toliau?",
+"⏳ No data yet":"⏳ Dar nėra duomenų","🛑 KILL: stop spending here":"🛑 STABDYK: nebeleisk čia pinigų","🚀 SCALE: the signals say yes":"🚀 PLĖSK: signalai sako taip","👍 Promising: run another week":"👍 Perspektyvu: testuok dar savaitę","🔄 PIVOT: change one thing":"🔄 KEISK: pakeisk vieną dalyką",
+"Where each management model lives in this app":"Kur programėlėje yra kiekvienas vadybos modelis","Print / save as PDF":"Spausdinti / išsaugoti PDF","Start over":"Pradėti iš naujo",
+"⚠ Escalation of commitment check":"⚠ Įsipareigojimo eskalavimo patikra","Continue anyway (logged)":"Vis tiek tęsti (užfiksuojama)","You're right, stop":"Teisingai, stabdau",
+"Data score = 35% PESTEL + 35% Five Forces + 15% fit with your positioning + 15% whether your budget covers market entry.":"Duomenų balas = 35% PESTEL + 35% Penkios jėgos + 15% atitikimas pozicionavimui + 15% ar biudžeto užtenka įėjimui į rinką."
+};
+const COUNTRY_LT=[["United Kingdom","Jungtinė Karalystė"],["Germany","Vokietija"],["Poland","Lenkija"],["Latvia","Latvija"],["Finland","Suomija"],["Sweden","Švedija"]];
+const RX_LT=[[/^#(\d+) of (\d+)$/,(m,a,b)=>'#'+a+' iš '+b],[/^lv\. (\d) · (.+)$/,(m,a,b)=>"lyg. "+a+" · "+(LT[b]||b)],[/^Week (\d+)$/,(m,a)=>"Savaitė "+a]];
+function trText(orig){const lead=orig.match(/^\s*/)[0],trail=orig.match(/\s*$/)[0],key=orig.trim();if(!key)return orig;
+  let out=LT[key];if(out==null){for(const [rx,f] of RX_LT){if(rx.test(key)){out=key.replace(rx,f);break}}}
+  if(out==null){out=key;for(const [e,l] of COUNTRY_LT)out=out.split(e).join(l)}
+  return lead+out+trail}
+let trBusy=false;
+function translate(){if(trBusy)return;trBusy=true;const lt=st.lang==="lt";
+  const roots=[$("app"),$("escModal")];
+  for(const r of roots){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;
+    while((n=w.nextNode())){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;
+      if(n.__o===undefined||(n.nodeValue!==n.__t&&n.nodeValue!==n.__o))n.__o=n.nodeValue;
+      const v=lt?trText(n.__o):n.__o;if(n.nodeValue!==v)n.nodeValue=v;n.__t=v}
+    r.querySelectorAll("[placeholder]").forEach(el=>{if(el.dataset.ph===undefined)el.dataset.ph=el.placeholder;const v=lt?trText(el.dataset.ph):el.dataset.ph;if(el.placeholder!==v)el.placeholder=v})}
+  document.documentElement.lang=lt?"lt":"en";$("langBtn").textContent=lt?"LT":"EN";trBusy=false}
+const trObs=new MutationObserver(()=>{if(!trBusy){clearTimeout(window.__trT);window.__trT=setTimeout(translate,0)}});
+trObs.observe(document.body,{subtree:true,childList:true,characterData:true});
+$("langBtn").onclick=()=>{st.lang=st.lang==="lt"?"en":"lt";save();translate()};
+
+go(st.step||"s0");translate();
 </script>
 </body>
 </html>
