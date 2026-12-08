@@ -277,7 +277,7 @@ td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!i
   <div class="card">
     <h2>Gut vs Data</h2>
     <button class="model" data-th="pestel">PESTEL</button><button class="model" data-th="five">Porter's Five Forces</button>
-    <div class="theory" id="th-pestel"><b>PESTEL</b> scans the macro environment: Political, Economic, Social, Technological, Environmental, Legal. Here every factor is scored 1–5 for how <i>attractive</i> it is for a small Lithuanian seller (5 = helps you, 1 = hurts you).</div>
+    <div class="theory" id="th-pestel"><b>PESTEL</b> scans the macro environment: Political, Economic, Social, Technological, Environmental, Legal. Here every factor is scored 1–5 for how <i>attractive</i> it is for a small Lithuanian seller (5 = helps you, 1 = hurts you). 📡 Political, Economic, Technological and Legal scores are calculated from live World Bank data; 🔎 AI research adds current laws and competitors.</div>
     <div class="theory" id="th-five"><b>Porter's Five Forces</b> measures how tough an industry is: threat of new entrants, buyer power, supplier power, threat of substitutes, rivalry. Scored 1–5 for <i>intensity</i> (5 = very tough). Tougher forces = lower profit potential.</div>
     <div class="gauge" id="gauge"></div><div id="hunchAlert"></div>
     <div class="reveal" id="revealLine"></div>
@@ -503,8 +503,96 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+
+/* ---------------- LIVE DATA (World Bank, no key) + AI RESEARCH (user's own key) ---------------- */
+const ISO={UK:"GBR",DE:"DEU",PL:"POL",LV:"LVA",FI:"FIN",SE:"SWE"};
+const EU=new Set("AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX MLT NLD POL PRT ROU SVK SVN ESP SWE".split(" "));
+const IND={gdp:"NY.GDP.PCAP.PP.CD",pop:"SP.POP.TOTL",inf:"FP.CPI.TOTL.ZG",grow:"NY.GDP.MKTP.KD.ZG",net:"IT.NET.USER.ZS",pv:"GOV_WGI_PV.EST",rq:"GOV_WGI_RQ.EST",rl:"GOV_WGI_RL.EST"};
+const WGI=new Set(["pv","rq","rl"]);
+let LIVE={},RES={},WBC=null,liveBusy=false,resBusy={};
+try{LIVE=JSON.parse(localStorage.getItem("kill-live-v1")||"{}")}catch(e){}
+try{RES=JSON.parse(localStorage.getItem("kill-research-v1")||"{}")}catch(e){}
+const saveLive=()=>{try{localStorage.setItem("kill-live-v1",JSON.stringify(LIVE))}catch(e){}};
+const saveRes=()=>{try{localStorage.setItem("kill-research-v1",JSON.stringify(RES))}catch(e){}};
+const getKey=()=>{try{return localStorage.getItem("kill-key")||""}catch(e){return ""}};
+const ALIAS={"uk":"united kingdom","england":"united kingdom","britain":"united kingdom","usa":"united states","us":"united states","america":"united states","russia":"russian federation","czech republic":"czechia","slovakia":"slovak republic","south korea":"korea, rep.","korea":"korea, rep.","turkey":"turkiye","egypt":"egypt, arab rep.","iran":"iran, islamic rep.","vietnam":"viet nam","holland":"netherlands","the netherlands":"netherlands","uae":"united arab emirates"};
+async function isoOf(k){
+  if(ISO[k])return ISO[k];if(C[k].iso)return C[k].iso;
+  if(!WBC){const j=await (await fetch("https://api.worldbank.org/v2/country?format=json&per_page=400")).json();WBC=j[1].filter(x=>x.region&&x.region.value!=="Aggregates")}
+  const n=C[k].n.toLowerCase().trim(),q=ALIAS[n]||n;
+  const m=WBC.find(x=>x.name.toLowerCase()===q)||WBC.find(x=>x.name.toLowerCase().startsWith(q))||WBC.find(x=>x.id.toLowerCase()===q||x.iso2Code.toLowerCase()===q);
+  C[k].iso=m?m.id:"none";return C[k].iso;
+}
+async function fetchLive(keys){
+  if(liveBusy)return;liveBusy=true;let changed=false;
+  try{
+    const isos=[];for(const k of keys){const i=await isoOf(k).catch(()=>null);if(i==="none")changed=changed||!C[k].isoShown;if(i==="none")C[k].isoShown=1;if(i&&i!=="none"&&!(LIVE[i]&&Date.now()-LIVE[i].t<7*864e5))isos.push(i)}
+    if(isos.length){
+      const fresh={};isos.forEach(i=>fresh[i]={t:Date.now()});
+      await Promise.all(Object.entries(IND).map(async([id,code])=>{
+        const r=await fetch(`https://api.worldbank.org/v2/country/${isos.join(";")}/indicator/${code}?format=json&mrnev=1&per_page=100${WGI.has(id)?"&source=3":""}`);
+        const j=await r.json();(j[1]||[]).forEach(x=>{const i=x.countryiso3code||x.country?.id;if(fresh[i]&&x.value!=null)fresh[i][id]=[x.value,x.date]})}));
+      Object.assign(LIVE,fresh);saveLive();changed=true;
+    }
+  }catch(e){console.warn("live data",e)}
+  liveBusy=false;if(changed&&st.step==="s2")renderS2();
+}
+const band=(v,c)=>v>=c[0]?5:v>=c[1]?4:v>=c[2]?3:v>=c[3]?2:1;
+function liveScores(k){
+  const iso=ISO[k]||C[k].iso,L=iso&&LIVE[iso];if(!L)return null;const g=x=>L[x]?.[0],y=x=>L[x]?.[1],o={};
+  if(g("pv")!=null)o.P=[band(g("pv"),[1,.5,0,-.5]),`Political stability ${g("pv").toFixed(2)} on a −2.5…+2.5 scale (World Bank governance indicators, ${y("pv")})`];
+  if(g("gdp")!=null){let sc=Math.round((band(g("gdp"),[60000,45000,35000,25000])+band(g("pop")??0,[50e6,20e6,8e6,3e6]))/2);if(g("inf")!=null&&g("inf")>6)sc=Math.max(1,sc-1);
+    o.E=[sc,`GDP per person $${Math.round(g("gdp")).toLocaleString("en")} (PPP, ${y("gdp")}) · population ${(g("pop")/1e6).toFixed(1)}M`+(g("inf")!=null?` · inflation ${g("inf").toFixed(1)}%`:"")+(g("grow")!=null?` · growth ${g("grow").toFixed(1)}%`:"")+" (World Bank)"]}
+  if(g("net")!=null)o.T=[band(g("net"),[95,90,80,65]),`${g("net").toFixed(0)}% of people use the internet (World Bank, ${y("net")})`];
+  if(g("rq")!=null||g("rl")!=null){const v=((g("rq")??g("rl"))+(g("rl")??g("rq")))/2,eu=EU.has(iso);let sc=band(v,[1.3,.8,.3,-.3]);if(!eu)sc=Math.min(sc,3);
+    o.L=[sc,`Regulatory quality ${g("rq")?.toFixed(2)??"–"}, rule of law ${g("rl")?.toFixed(2)??"–"} (World Bank, ${y("rq")||y("rl")}). `+(eu?"EU single market: no customs or import duty from Lithuania.":"Outside the EU: customs declarations, import VAT and possibly duties apply.")]}
+  return o;
+}
+function pNote(k,f){const r=RES[k]?.p?.[f];if(r)return "🔎 "+r[1];const l=liveScores(k)?.[f];if(l)return "📡 "+l[1];return C[k].p[f][1]+(C[k].custom?"":" (estimate)")}
+function pSrc(k,f){if(RES[k]?.p?.[f])return "research";if(liveScores(k)?.[f])return "live";return "estimate"}
+function liveBox(k){
+  const iso=ISO[k]||C[k].iso;
+  if(iso==="none")return `<div class="alert warn">No World Bank match for “${esc(C[k].n)}”. Check the spelling in English, or use AI research below.</div>`;
+  const L=iso&&LIVE[iso];if(!L)return `<div class="alert info">📡 Loading live World Bank data…</div>`;
+  const n=PF.filter(([f])=>pSrc(k,f)!=="estimate").length;
+  return `<div class="alert ok">📡 <b>${n} of 6 PESTEL scores use real data</b> (World Bank${RES[k]?" + AI web research":""}). <a href="https://data.worldbank.org/country/${iso}" target="_blank" rel="noopener" style="color:inherit">Open source data ↗</a></div>`;
+}
+function researchBox(k){
+  const R=RES[k],key=getKey();
+  let h=`<h4 style="margin:12px 0 4px">🔎 Laws & current situation</h4>`;
+  if(R){h+=`<p style="font-size:14px;margin:4px 0">${esc(R.summary)}</p>`+(R.laws?.length?`<ul style="font-size:13px;margin:4px 0 6px 18px;padding:0">${R.laws.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"")+
+    (R.sources?.length?`<p class="muted" style="font-size:12px;margin:4px 0">Sources: ${R.sources.slice(0,6).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.title||x.url)}</a>`).join(" · ")}</p>`:"")+
+    `<p class="muted" style="font-size:12px;margin:2px 0">Researched ${esc(R.when)} for “${esc(R.product)}”.</p>`}
+  if(resBusy[k])return h+`<div class="alert info">Searching the web for current laws, rules and competitors in ${esc(C[k].n)}… (about 30–60 s)</div>`;
+  if(key)h+=`<button class="btn" data-research="${k}" style="margin-top:6px">${R?"Research again":"Research laws & market now"}</button>`;
+  else h+=`<p class="muted" style="font-size:13px;margin:4px 0">Live AI research searches the web for customs, VAT, product and labelling rules, consumer law and competitors. Paste an Anthropic API key to turn it on. It is saved only on this device and is never uploaded.</p>
+    <div style="display:flex;gap:6px"><input type="password" class="keyIn" placeholder="sk-ant-…" style="flex:1"><button class="btn" data-savekey="${k}">Turn on</button></div>`;
+  if(R?.err)h+=`<div class="alert bad">${esc(R.err)}</div>`;
+  return h;
+}
+async function research(k){
+  const key=getKey();if(!key)return;resBusy[k]=true;renderS2();
+  const prod=productLabel(),country=C[k].n;
+  const prompt=`You are a market-entry analyst. Use web search to research the CURRENT situation (as of today) for a small Lithuanian start-up that wants to sell "${prod}" (category: ${CATS[st.cat]}, ${POS[st.pos]} positioning) to consumers in ${country}, shipping from Lithuania.
+Cover: customs, VAT/OSS and import rules from Lithuania; product-specific laws and labelling for this product; consumer law and returns; packaging/EPR and environmental rules; the current political and economic situation; consumer behaviour; and the main competitors for this product in ${country}.
+Score each PESTEL factor 1-5 for how ATTRACTIVE it is for this seller (5 = helps, 1 = hurts) with a one-sentence evidence-based note.
+Answer with ONLY this JSON, no other text:
+{"summary":"2-3 sentences","laws":["3-6 specific rules the founder must comply with, naming the law/body"],"P":[score,"note"],"E":[score,"note"],"S":[score,"note"],"T":[score,"note"],"En":[score,"note"],"L":[score,"note"],"competitors":"5-8 competitor names, comma separated","sources":[{"title":"","url":""}]}`;
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:4000,tools:[{type:"web_search_20250305",name:"web_search",max_uses:6}],messages:[{role:"user",content:prompt}]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||("HTTP "+r.status));
+    const txt=(j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+    const a=txt.indexOf("{"),b=txt.lastIndexOf("}");const o=JSON.parse(txt.slice(a,b+1));
+    const p={};PF.forEach(([f])=>{if(Array.isArray(o[f]))p[f]=[Math.max(1,Math.min(5,Math.round(+o[f][0]||3))),String(o[f][1]||"")]});
+    RES[k]={p,summary:o.summary||"",laws:o.laws||[],comp:o.competitors||"",sources:o.sources||[],product:prod,when:new Date().toLocaleDateString("en-GB")};
+    if(st.edits[k])st.edits[k].p={};st.tows=null;save();
+  }catch(e){RES[k]=Object.assign(RES[k]||{},{err:"Research failed: "+e.message})}
+  saveRes();resBusy[k]=false;renderS2();
+}
+
 /* ---------------- SCORING ---------------- */
-function pScore(k,f){const e=st.edits[k]?.p?.[f];return e??C[k].p[f][0]}
+function pScore(k,f){const e=st.edits[k]?.p?.[f];return e??RES[k]?.p?.[f]?.[0]??liveScores(k)?.[f]?.[0]??C[k].p[f][0]}
 function forces(k){
   const b=BASEF[st.cat],o={entry:b.entry,buyers:b.buyers,suppliers:b.suppliers,subs:b.subs,rivalry:C[k].r[st.cat]};
   if(st.pos==="luxury"){o.buyers-=1;o.entry-=1;if(C[k].wealth>=4)o.rivalry+=0}
@@ -601,18 +689,22 @@ function renderS2(){
   // evidence
   const open=[...document.querySelectorAll("#evidence details[open]")].map(x=>x.dataset.k);
   $("evidence").innerHTML=d.map(x=>{const k=x.k,s=score(k),fo=forces(k);
-    const comp=(st.pos==="luxury"&&st.cat==="clothing")?C[k].comp.clothingL:C[k].comp[st.cat];
+    const comp=RES[k]?.comp?esc(RES[k].comp)+" <span class=muted>(🔎 web research)</span>":(st.pos==="luxury"&&st.cat==="clothing")?C[k].comp.clothingL:C[k].comp[st.cat];
     return `<details data-k="${k}" ${open.includes(k)?"open":""}><summary>${C[k].f} ${C[k].n}: ${s.total}/100</summary>
     <p class="muted" style="margin:6px 0">PESTEL ${s.pe.toFixed(1)}/5 · Five Forces attractiveness ${s.fa.toFixed(1)}/5 · ${POS[st.pos]} fit ${s.fit}/5 · Budget ${budgetOk(k)?"covers entry ✅":"too small for entry (~€"+ENTRY_COST[C[k].cost].toLocaleString()+") ⚠"}</p>
-    ${C[k].custom?`<div class="alert info">No built-in data for ${esc(C[k].n)}: every score starts neutral (3). Move the sliders using your own research.</div>`:""}
+    ${liveBox(k)}
     <p style="margin:6px 0;font-size:14px"><b>Main competitors (${esc(productLabel())}${st.pos==="luxury"&&st.cat==="clothing"?", luxury":""}):</b> ${comp}</p>
     <h4 style="margin:10px 0 0">PESTEL <span class="muted">(5 = helps you)</span></h4>
-    ${PF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${pScore(k,f)}" data-k="${k}" data-p="${f}"> <span class="sc">${pScore(k,f)}</span></span><span class="note">${C[k].p[f][1]}</span></div>`).join("")}
+    ${PF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${pScore(k,f)}" data-k="${k}" data-p="${f}"> <span class="sc">${pScore(k,f)}</span></span><span class="note">${esc(pNote(k,f))}</span></div>`).join("")}
     <h4 style="margin:10px 0 0">Five Forces <span class="muted">(5 = very tough)</span></h4>
     ${FF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${fo[f]}" data-k="${k}" data-f="${f}"> <span class="sc">${fo[f]}</span></span></div>`).join("")}
+    ${researchBox(k)}
     </details>`}).join("");
   $("evidence").querySelectorAll("input[type=range]").forEach(r=>r.oninput=()=>{const k=r.dataset.k;st.edits[k]=st.edits[k]||{p:{},f:{}};
     if(r.dataset.p)st.edits[k].p[r.dataset.p]=+r.value;else st.edits[k].f[r.dataset.f]=+r.value;st.tows=null;save();renderS2()});
+  $("evidence").querySelectorAll("[data-research]").forEach(b=>b.onclick=()=>research(b.dataset.research));
+  $("evidence").querySelectorAll("[data-savekey]").forEach(b=>b.onclick=()=>{const v=b.parentNode.querySelector(".keyIn").value.trim();if(!v)return;try{localStorage.setItem("kill-key",v)}catch(e){}research(b.dataset.savekey)});
+  fetchLive(st.sel);
   // choose
   if(!st.chosen||!st.sel.includes(st.chosen))st.chosen=dataTop.k;
   $("chosen").innerHTML=d.map((x,i)=>`<option value="${x.k}" ${x.k===st.chosen?"selected":""}>${C[x.k].f} ${C[x.k].n} (data #${i+1}, ${x.s}/100)</option>`).join("");
@@ -870,7 +962,7 @@ function buildReport(){ensureDefaults();
   </tbody></table>
   <h2>2. Gut vs data: market ranking <span class="m">(PESTEL + Porter's Five Forces)</span></h2>
   <table><thead><tr><th>#</th><th>Country</th><th>Gut</th><th>PESTEL /5</th><th>Forces /5</th><th>Fit /5</th><th>Budget ok</th><th>Score /100</th></tr></thead><tbody>${rows}</tbody></table>
-  <p class="m">Score = 35% PESTEL + 35% Five Forces attractiveness + 15% positioning fit + 15% budget coverage. Indicative estimates; verify before investing.</p>
+  <p class="m">Score = 35% PESTEL + 35% Five Forces attractiveness + 15% positioning fit + 15% budget coverage. Political, economic, technological and legal scores use live World Bank data; factors marked “researched” come from AI web research; the rest are estimates. Verify before investing.</p>
   <h2>3. Strategy for ${cn(k)}</h2>
   <div class="grid">
     <div><h3>Strengths</h3><ul>${st.S.map(x=>`<li>${STR[x][0]}</li>`).join("")||"<li>–</li>"}</ul></div>
