@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GutCheck: pick your first foreign market on data, not a hunch</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<meta name="theme-color" content="#0e0c0b">
+<style>
+:root{
+  --bg:#0e0c0b;--card:#1a1614;--card2:#221c19;--ink:#f6f1ec;--muted:#9b918a;--line:#2f2723;
+  --gut:#ff6d29;--data:#8fb0ff;--ok:#3ecf8e;--warn:#f5b83d;--bad:#ff5a4e;--chip:#2a2320;--r:22px;
+  --head:"Space Grotesk",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#050404;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{position:relative;max-width:430px;margin:0 auto;height:100dvh;overflow-y:auto;overflow-x:hidden;
+  background:radial-gradient(120% 55% at 50% -8%,rgba(255,109,41,.55),rgba(255,109,41,.08) 55%,transparent 75%),var(--bg);scrollbar-width:none}
+.app::-webkit-scrollbar{display:none}
+@media(min-width:600px){
+  body{display:grid;place-items:center;min-height:100vh;background:radial-gradient(60% 60% at 50% 40%,#2a170e,#050404)}
+  .app{height:min(900px,94vh);width:410px;border-radius:52px;border:11px solid #000;box-shadow:0 0 0 2px #3a302b,0 40px 120px rgba(255,109,41,.18)}
+}
+main{padding:6px 16px 110px}
+section{display:none;animation:in .35s ease} section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2,h3,h4,.verdict,.reveal{font-family:var(--head);letter-spacing:-.02em}
+
+/* top bars */
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:linear-gradient(var(--bg) 70%,transparent)}
+.topbar.home{background:none;position:relative}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.ttl{flex:1;text-align:center;line-height:1.15}
+.ttl b{display:block;font:700 15px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ttl span{font-size:12px;color:var(--muted)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#000;display:grid;place-items:center;font:700 17px var(--head);flex:0 0 auto}
+
+/* home */
+.hero{position:relative;height:300px;display:grid;place-items:center;margin-top:-6px}
+.hero svg{width:300px;height:300px}
+.orb{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.spark{animation:tw 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.spark.b{animation-delay:1.2s}
+@keyframes tw{50%{opacity:.35;transform:scale(.7)}}
+.appname{font:700 40px var(--head);text-align:center;margin:0}
+.lvl{text-align:center;color:var(--muted);margin:2px 0 14px;font-size:15px}
+.lvl b{color:var(--ink);font:700 18px var(--head)}
+.xpbar{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);overflow:hidden}
+.xpbar div{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9a5c,var(--gut));transition:width .6s}
+.xpends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 2px 18px}
+.cta{width:100%;border:0;border-radius:99px;padding:20px;background:linear-gradient(90deg,#ff8a45,var(--gut));color:#160a04;font:700 16px var(--head);letter-spacing:.08em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 40px rgba(255,109,41,.35)}
+.rounds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.rounds button{aspect-ratio:1.15;border-radius:50%/46%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;align-content:center;gap:4px;font:600 12px system-ui}
+.rounds button span{color:var(--muted)}
+
+/* tab bar */
+.tabbar{position:sticky;bottom:12px;z-index:7;margin:0 14px;display:flex;justify-content:space-around;align-items:center;padding:8px;border-radius:99px;background:rgba(26,22,20,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line)}
+.tabbar button{border:0;background:none;color:var(--muted);width:52px;height:44px;border-radius:99px;display:grid;place-items:center;cursor:pointer}
+.tabbar button.on{background:var(--gut);color:#160a04;width:64px}
+
+/* cards & text */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+h2{font-size:24px;margin:2px 0 6px}
+h3{font-size:16px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 12px;font-size:14px}
+.muted{color:var(--muted);font-size:13px}
+.model{display:inline-flex;align-items:center;gap:6px;background:rgba(255,109,41,.12);color:#ffb48a;border:1px solid rgba(255,109,41,.35);border-radius:99px;padding:4px 10px;font:600 11px system-ui;letter-spacing:.04em;text-transform:uppercase;margin:0 6px 6px 0;cursor:pointer}
+.model:after{content:"?";background:var(--gut);color:#160a04;border-radius:50%;width:14px;height:14px;display:inline-grid;place-items:center;font-size:10px}
+.theory{display:none;background:var(--card2);border-left:3px solid var(--gut);padding:10px 12px;font-size:14px;margin:6px 0 10px;border-radius:0 12px 12px 0;color:#e4dcd5}
+.theory.on{display:block}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px;color:#d9d0c9}
+input[type=text],input[type=number],select,textarea{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:15px system-ui;background:var(--card2);color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gut)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:9px 13px;font:600 13px system-ui;cursor:pointer;color:var(--ink)}
+.pill.on{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn{border:0;background:var(--ink);color:#000;border-radius:99px;padding:15px 18px;font:700 15px var(--head);cursor:pointer;width:100%}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--bad);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ctry{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.ctry:first-child{border-top:0}
+.ctry .nm{flex:1;font-weight:600}
+.ctry input[type=checkbox]{accent-color:var(--gut);width:18px;height:18px}
+.stars button{border:0;background:none;font-size:21px;cursor:pointer;color:#4a3f39;padding:0 1px}
+.stars button.on{color:var(--gut)}
+.alert{border-radius:16px;padding:12px 14px;margin:10px 0;font-size:14px}
+.alert.bad{background:rgba(255,90,78,.12);border:1px solid rgba(255,90,78,.35)}
+.alert.warn{background:rgba(245,184,61,.1);border:1px solid rgba(245,184,61,.35)}
+.alert.ok{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.35)}
+.alert.info{background:rgba(143,176,255,.1);border:1px solid rgba(143,176,255,.35)}
+.gap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rank{background:var(--card2)!important}
+.rank h3{font-size:14px}
+.rank h3 span{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;color:#160a04;margin-left:4px}
+.rank ol{margin:0;padding-left:20px;font-size:14px}
+.rank li{padding:4px 0;font-weight:600}
+.bars .b{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.bars .track{height:8px;background:var(--chip);border-radius:6px;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px}
+.reveal{font-size:21px;font-weight:700;margin:6px 0 10px;line-height:1.2}
+.gauge{text-align:center;margin:-4px 0 4px}
+.gauge .big{font:700 46px var(--head);margin-top:-78px}
+.gauge .big small{font-size:18px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--card2)}
+summary{cursor:pointer;font-weight:700}
+.fac{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-top:1px dashed var(--line)}
+.fac .t{font-weight:600;font-size:14px}
+.fac .note{grid-column:1/-1;color:var(--muted);font-size:12.5px}
+.fac input[type=range]{width:110px;accent-color:var(--gut)}
+.sc{display:inline-block;min-width:22px;text-align:center;font-weight:800}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.swot .q{border-radius:16px;padding:10px;font-size:13px;border:1px solid var(--line)}
+.swot .q h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.swot ul{margin:0;padding-left:16px}
+.q.s{background:rgba(62,207,142,.1)}.q.w{background:rgba(255,90,78,.1)}.q.o{background:rgba(143,176,255,.1)}.q.t{background:rgba(245,184,61,.1)}
+.tows .opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;margin:8px 0;cursor:pointer;background:var(--card2);font-size:14px}
+.tows .opt.on{border-color:var(--gut);box-shadow:0 0 0 1px var(--gut) inset;background:rgba(255,109,41,.08)}
+.tows .tag{font:700 11px var(--head);background:var(--gut);color:#160a04;border-radius:8px;padding:3px 7px;flex:0 0 auto}
+.check{padding-left:0}.check li{margin:6px 0;font-size:14px;list-style:none}
+.meter{height:12px;background:var(--chip);border-radius:99px;overflow:hidden;margin:6px 0}
+.meter div{height:100%;border-radius:99px;transition:width .4s}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td input{padding:8px 9px!important;font-size:14px!important;border-radius:10px!important}
+.verdict{font-size:23px;font-weight:700;margin:6px 0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.kpi div{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.kpi b{display:block;font:700 18px var(--head)}
+.kpi span{font-size:11px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}
+.modal .card{max-width:400px;width:100%}
+.mapt td:first-child{font-weight:700;white-space:nowrap;color:#ffb48a}
+.foot{color:var(--muted);font-size:11px;text-align:center;padding:4px 8px 20px}
+#printReport{display:none}
+@page{size:A4 portrait;margin:16mm}
+@media print{
+  html,body{display:block!important;width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;color:#17212b!important;font:10.5pt/1.45 Arial,Helvetica,sans-serif!important}
+  body>*:not(#printReport){display:none!important}
+  #printReport{display:block!important;width:100%;max-width:none;margin:0;padding:0;color:#17212b;background:#fff;overflow:visible}
+  #printReport *{box-sizing:border-box;animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important}
+  #printReport .report-page{display:block!important;break-before:page;page-break-before:always}
+  #printReport .report-page:first-child{break-before:auto;page-break-before:auto}
+  #printReport .report-brand{font-size:9pt;letter-spacing:1.4px;text-transform:uppercase;color:#526174;border-bottom:1pt solid #bcc6d0;padding-bottom:7pt;margin-bottom:16pt}
+  #printReport h1{font:700 25pt/1.12 Arial,Helvetica,sans-serif;margin:0 0 8pt;color:#17212b;letter-spacing:-.4pt}
+  #printReport h2{font:700 16pt/1.2 Arial,Helvetica,sans-serif;margin:0 0 12pt;color:#17212b;letter-spacing:0}
+  #printReport h3{font:700 11.5pt/1.3 Arial,Helvetica,sans-serif;margin:16pt 0 6pt;color:#17212b;break-after:avoid;page-break-after:avoid}
+  #printReport p{margin:5pt 0 9pt;overflow-wrap:anywhere;white-space:pre-wrap;orphans:3;widows:3}
+  #printReport .report-meta,#printReport .report-note{font-size:9pt;color:#526174}
+  #printReport .report-note{border-top:1pt solid #d5dce3;padding-top:8pt;margin-top:16pt}
+  #printReport table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;margin:8pt 0 14pt}
+  #printReport th,#printReport td{border-bottom:.5pt solid #d5dce3;padding:7pt 5pt;text-align:left;vertical-align:top;overflow-wrap:anywhere;color:#17212b;background:#fff;white-space:pre-wrap}
+  #printReport th{font-weight:700;color:#354455}
+  #printReport thead{display:table-header-group}
+  #printReport tr{break-inside:avoid;page-break-inside:avoid}
+  #printReport .report-facts th{width:29%}
+  #printReport .report-ranking th:first-child{width:23%}
+  #printReport .report-box{border:1pt solid #bcc6d0;padding:10pt 12pt;margin:12pt 0;break-inside:avoid;page-break-inside:avoid}
+  #printReport .report-box p:last-child{margin-bottom:0}
+  #printReport ul,#printReport ol{padding-left:17pt;margin:6pt 0 12pt}
+  #printReport li{margin:4pt 0;overflow-wrap:anywhere;white-space:pre-wrap}
+}
+</style>
+
+</head>
+<body>
+<div class="app" id="app">
+<div class="topbar home" id="homeTop">
+  <button class="iconbtn" onclick="go('s6')" aria-label="Decision card"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="1" y="1" width="8" height="8" rx="3"/><rect x="11" y="1" width="8" height="8" rx="3"/><rect x="1" y="11" width="8" height="8" rx="3"/><rect x="11" y="11" width="8" height="8" rx="3"/></svg></button>
+  <div class="ttl"><b>Team Beta · I1</b><span>go abroad on data ↑</span></div>
+  <div class="avatar" id="avatar">G</div>
+</div>
+<div class="topbar" id="top" style="display:none">
+  <button class="iconbtn" id="backBtn" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="ttl"><b id="topTitle"></b><span id="topSub"></span></div>
+  <div class="avatar" id="avatar2" onclick="go('s0')" style="cursor:pointer">G</div>
+</div>
+<main>
+<section id="s0">
+  <div class="hero"><svg viewBox="0 0 300 300" role="img" aria-label="GutCheck logo"><defs><radialGradient id="og" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffd2b0"/><stop offset=".35" stop-color="#ff8a45"/><stop offset=".75" stop-color="#c2410c"/><stop offset="1" stop-color="#3a1608"/></radialGradient><radialGradient id="glow" r="50%"><stop offset="0" stop-color="#ff6d29" stop-opacity=".55"/><stop offset="1" stop-color="#ff6d29" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="148" fill="url(#glow)"/>
+    <g class="orb">
+      <circle cx="150" cy="150" r="96" fill="url(#og)"/>
+      <circle cx="150" cy="150" r="70" fill="rgba(20,8,3,.35)" stroke="#fff" stroke-width="3"/>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M150 84v10M150 206v10M84 150h10M206 150h10"/></g>
+      <polygon points="150,98 166,150 134,150" fill="#fff"/>
+      <polygon points="150,202 166,150 134,150" fill="#160a04"/>
+      <circle cx="150" cy="150" r="7" fill="#fff"/>
+      <text x="150" y="80" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12">DATA</text>
+      <text x="150" y="232" text-anchor="middle" fill="#fff" font-family="Space Grotesk,system-ui" font-weight="700" font-size="12" opacity=".75">GUT</text>
+    </g>
+    <path class="spark" d="M58 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
+    <path class="spark b" d="M92 108 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+    <path class="spark b" d="M240 196 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#fff"/>
+    <path class="spark" d="M262 170 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#fff"/>
+  </svg></div>
+  <h1 class="appname">GutCheck</h1>
+  <div class="lvl"><span id="homeStartup">Your start-up</span> · lv. <b id="lvl">0</b> <span>(<span id="lvlName">Pure hunch</span>)</span></div>
+  <div class="xpbar"><div id="xpfill" style="width:0"></div></div>
+  <div class="xpends"><span>🎲 Hunch</span><span id="xpTxt">0 / 6 steps</span><span>Evidence 📊</span></div>
+  <button class="cta" id="ctaBtn"><span>✦</span><span id="ctaTxt">START YOUR CHECK</span><span>✦</span></button>
+  <div class="rounds">
+    <button onclick="go('s2')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/></svg><span>Gut vs Data</span></button>
+    <button onclick="go('s3')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Strategy</span></button>
+    <button onclick="go('s5')"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7 15h10"/></svg><span>Test & kill</span></button>
+  </div>
+  <p class="foot" style="margin-top:18px">Pick your first foreign market on evidence, not a TikTok hunch.</p>
+</section>
+
+
+<!-- STEP 1 -->
+<section id="s1">
+  <div class="card">
+    <h2>Your start-up</h2>
+    <p class="lead">Tell us what you sell. Then you rank countries by gut feeling <b>before</b> seeing any data.</p>
+    <div class="btns" style="margin-top:0"><button class="btn sec" id="demoBtn">⚡ Load demo: luxury clothing, dreaming of the UK</button></div>
+    <label for="name">Start-up name</label>
+    <input type="text" id="name" placeholder="e.g. Vilnius Thread">
+    <label>What do you sell?</label>
+    <div class="pills" id="catPills"></div>
+    <label>Positioning</label>
+    <div class="pills" id="posPills"></div>
+    <label for="budget">Money you can spend on the first foreign market (€)</label>
+    <input type="number" id="budget" min="0" step="500" value="8000">
+  </div>
+  <div class="card">
+    <h2>Your gut feeling</h2>
+    <p class="lead">Pick the countries you are considering and rate each one by gut only (no research). Be honest, that's the point.</p>
+    <div id="gutList"></div>
+    <label for="why">Why does your favourite country feel right?</label>
+    <select id="why">
+      <option value="tiktok">A trend looks big there on TikTok / Instagram</option>
+      <option value="friend">A friend or family member lives there</option>
+      <option value="visited">I visited and liked it</option>
+      <option value="big">It's a big, famous market</option>
+      <option value="data">We already researched data: size, competitors, rules</option>
+    </select>
+    <div class="btns"><button class="btn" data-go="s2">See what the data says →</button></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section id="s2">
+  <div class="card">
+    <h2>Gut vs Data</h2>
+    <button class="model" data-th="pestel">PESTEL</button><button class="model" data-th="five">Porter's Five Forces</button>
+    <div class="theory" id="th-pestel"><b>PESTEL</b> scans the macro environment: Political, Economic, Social, Technological, Environmental, Legal. Here every factor is scored 1–5 for how <i>attractive</i> it is for a small Lithuanian seller (5 = helps you, 1 = hurts you).</div>
+    <div class="theory" id="th-five"><b>Porter's Five Forces</b> measures how tough an industry is: threat of new entrants, buyer power, supplier power, threat of substitutes, rivalry. Scored 1–5 for <i>intensity</i> (5 = very tough). Tougher forces = lower profit potential.</div>
+    <div class="gauge" id="gauge"></div><div id="hunchAlert"></div>
+    <div class="reveal" id="revealLine"></div>
+    <div class="gap">
+      <div class="card rank" style="margin:0"><h3>Your gut <span style="background:var(--gut)">hunch</span></h3><ol id="gutRank"></ol></div>
+      <div class="card rank" style="margin:0"><h3>The data <span style="background:var(--data)">evidence</span></h3><ol id="dataRank"></ol></div>
+    </div>
+    <div class="bars" id="bars" style="margin-top:12px"></div>
+    <p class="muted">Data score = 35% PESTEL + 35% Five Forces + 15% fit with your positioning + 15% whether your budget covers market entry.</p>
+  </div>
+  <div class="card">
+    <h3>Why? Open any country to see and <u>edit</u> the evidence</h3>
+    <p class="muted">Scores are indicative estimates prepared for this demo (Dec 2026). Check them before spending real money. Move any slider and the ranking updates live.</p>
+    <div id="evidence"></div>
+  </div>
+  <div class="card">
+    <h3>Choose your first market</h3>
+    <select id="chosen"></select>
+    <div id="overrideBox"></div>
+    <div class="btns"><button class="btn" data-go="s3">Build the strategy →</button></div>
+  </div>
+</section>
+
+<!-- STEP 3 -->
+<section id="s3">
+  <div class="card">
+    <h2>SWOT → TOWS for <span id="mkName"></span></h2>
+    <button class="model" data-th="swot">SWOT → TOWS</button>
+    <div class="theory" id="th-swot"><b>SWOT</b> lists internal Strengths/Weaknesses and external Opportunities/Threats. On its own it's just a list. <b>TOWS</b> turns it into strategy by crossing them: SO (use strengths to grab opportunities), ST (use strengths to block threats), WO (use opportunities to fix weaknesses), WT (defend: minimise weaknesses and avoid threats).</div>
+    <p class="lead">Tick what is true about your team. Opportunities and threats come automatically from the PESTEL and Five Forces scores of the market you chose.</p>
+    <div class="row">
+      <div><label>Strengths</label><div class="pills" id="sPills"></div></div>
+      <div><label>Weaknesses</label><div class="pills" id="wPills"></div></div>
+    </div>
+    <div class="swot" style="margin-top:12px" id="swotGrid"></div>
+  </div>
+  <div class="card tows">
+    <h3>TOWS strategies: pick the one you will actually follow</h3>
+    <div id="towsList"></div>
+    <div class="btns"><button class="btn" data-go="s4">Check if it's a real strategy →</button></div>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section id="s4">
+  <div class="card">
+    <h2>Good strategy or bad strategy?</h2>
+    <button class="model" data-th="rumelt">Rumelt: good vs bad strategy</button>
+    <div class="theory" id="th-rumelt">Richard Rumelt: a <b>good strategy</b> has a kernel: (1) a <b>diagnosis</b> of the main challenge, (2) a <b>guiding policy</b> to deal with it, (3) <b>coherent actions</b> that carry it out. <b>Bad strategy</b> is fluff (buzzwords), mistaking goals for strategy ("grow 300%"), failing to face the challenge, and long wish-lists with no focus.</div>
+    <label for="diag">Diagnosis: what is the one critical challenge in this market?</label>
+    <textarea id="diag"></textarea>
+    <label for="policy">Guiding policy: our overall approach</label>
+    <textarea id="policy"></textarea>
+    <label>Coherent actions: concrete steps with a number or date</label>
+    <input type="text" id="a1" style="margin-bottom:6px"><input type="text" id="a2" style="margin-bottom:6px"><input type="text" id="a3">
+  </div>
+  <div class="card">
+    <h3>Strategy check</h3>
+    <div class="meter"><div id="rmMeter"></div></div>
+    <div class="verdict" id="rmVerdict"></div>
+    <ul class="check" id="rmList"></ul>
+    <div class="btns"><button class="btn" data-go="s5">Plan a small test before spending big →</button></div>
+  </div>
+</section>
+
+<!-- STEP 5 -->
+<section id="s5">
+  <div class="card">
+    <h2>Test small, with a kill switch</h2>
+    <button class="model" data-th="rogers">Rogers: diffusion of innovations</button><button class="model" data-th="mintz">Mintzberg: deliberate vs emergent</button><button class="model" data-th="esc">Escalation of commitment</button>
+    <div class="theory" id="th-rogers">Everett Rogers: people adopt new things in waves: <b>innovators 2.5%</b>, <b>early adopters 13.5%</b>, early majority 34%, late majority 34%, laggards 16%. A new foreign brand should test with innovators and early adopters first, not "everyone in the UK".</div>
+    <div class="theory" id="th-mintz">Henry Mintzberg: the strategy you <b>planned</b> (deliberate) is rarely the strategy you end up with (realised). Part of it comes from <b>emergent</b> learning: patterns you only discover by acting. A test is how you let good emergent strategy in.</div>
+    <div class="theory" id="th-esc"><b>Escalation of commitment</b>: continuing to put money into a failing course of action because of what was already spent (sunk cost), ego or public commitment. The cure: set <b>kill criteria before</b> you start, and respect them.</div>
+    <h3 style="margin-top:8px">Who to test with first</h3>
+    <div id="rogersSvg"></div>
+    <label for="seg">Describe your innovators and early adopters in this market</label>
+    <input type="text" id="seg">
+  </div>
+  <div class="card">
+    <h3>Deliberate plan: set your kill signals <u>before</u> spending</h3>
+    <div class="row">
+      <div><label for="cap">Test budget cap (€)</label><input type="number" id="cap" min="0" step="100"></div>
+      <div><label for="weeks">Test length (weeks)</label><input type="number" id="weeks" min="1" max="12"></div>
+      <div><label for="maxcac">Max cost per sale (€) we accept</label><input type="number" id="maxcac" min="1"></div>
+      <div><label for="minconv">Min conversion rate (%)</label><input type="number" id="minconv" min="0" step="0.1"></div>
+    </div>
+    <label for="channel">Test channel</label>
+    <input type="text" id="channel">
+    <p class="muted" id="capNote"></p>
+  </div>
+  <div class="card">
+    <h3>Results, week by week</h3>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Wk</th><th>Spent €</th><th>Visitors</th><th>Sales</th><th>What surprised us? (emergent)</th><th></th></tr></thead>
+      <tbody id="log"></tbody>
+    </table></div>
+    <div class="btns"><button class="btn sec" id="addWeek">+ Add week</button></div>
+  </div>
+  <div class="card">
+    <h3>Decision</h3>
+    <div class="kpi"><div><b id="kSpent">€0</b><span>spent of cap</span></div><div><b id="kCac">-</b><span>cost per sale</span></div><div><b id="kConv">-</b><span>conversion</span></div></div>
+    <div class="verdict" id="verdict"></div>
+    <div id="verdictTxt"></div>
+    <div id="escBox"></div>
+    <div class="card" style="background:var(--card2);margin-top:12px">
+      <h3>Deliberate vs realised strategy</h3>
+      <p style="margin:0 0 6px"><b>Planned:</b> <span id="planned"></span></p>
+      <p style="margin:0"><b>Learned along the way:</b> <span id="learned"></span></p>
+    </div>
+    <div class="btns"><button class="btn" data-go="s6">See the decision card →</button></div>
+  </div>
+</section>
+
+<!-- STEP 6 -->
+<section id="s6">
+  <div class="card" id="cardOut"></div>
+  <div class="card">
+    <h3>Where each management model lives in this app</h3>
+    <table class="mapt"><tbody>
+      <tr><td>PESTEL</td><td>Step 3: the "Data" score and the evidence panel per country</td></tr>
+      <tr><td>Five Forces</td><td>Step 3: the industry toughness score per country, product and positioning</td></tr>
+      <tr><td>SWOT → TOWS</td><td>Step 4: auto-built SWOT and four crossed strategies</td></tr>
+      <tr><td>Rumelt</td><td>Step 5: live good vs bad strategy checker</td></tr>
+      <tr><td>Rogers</td><td>Step 6: adoption curve and who to test with first</td></tr>
+      <tr><td>Mintzberg</td><td>Step 6: planned vs learned (emergent) strategy</td></tr>
+      <tr><td>Escalation</td><td>Step 6: kill signals, verdict, and the sunk-cost warning</td></tr>
+    </tbody></table>
+    <div class="btns"><button class="btn" id="pdfBtn">Print / save as PDF</button><button class="btn sec" id="resetBtn">Start over</button></div>
+  </div>
+</section>
+
+</main>
+<nav class="tabbar" id="tabs"></nav>
+<p class="foot">ISM MNG304 Topic 10 Hackathon · challenge I1. Scores are indicative class estimates, not professional advice. Nothing you type leaves your browser.</p>
+</div>
+
+<article id="printReport" aria-label="Market decision report"></article>
+<div class="modal" id="escModal"><div class="card">
+  <h2>⚠ Escalation of commitment check</h2>
+  <p id="escTxt"></p>
+  <label for="escWhy">What <b>new evidence</b> (not hope, not money already spent) justifies continuing?</label>
+  <textarea id="escWhy"></textarea>
+  <div class="btns"><button class="btn red" id="escGo">Continue anyway (logged)</button><button class="btn sec" id="escStop">You're right, stop</button></div>
+</div></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const CATS={clothing:"Clothing",cosmetics:"Cosmetics",food:"Food & snacks"};
+const POS={budget:"Budget",mid:"Mid-range",luxury:"Luxury"};
+const PF=[["P","Political"],["E","Economic"],["S","Social"],["T","Technological"],["En","Environmental"],["L","Legal"]];
+const FF=[["entry","Threat of new entrants"],["buyers","Buyer power"],["suppliers","Supplier power"],["subs","Threat of substitutes"],["rivalry","Rivalry"]];
+// pestel: [score 1-5 attractiveness, note, short phrase]
+const C={
+ UK:{n:"United Kingdom",f:"🇬🇧",wealth:4,price:4,cost:4,
+  p:{P:[3,"Stable, but post-Brexit trade rules add friction for EU sellers","a stable market"],
+     E:[4,"Large, high-income market; cost-of-living pressure squeezes the middle","a large high-income market"],
+     S:[4,"Very strong online-shopping habit; English content works","a strong online-shopping culture"],
+     T:[5,"One of Europe's most advanced e-commerce and payment ecosystems","advanced e-commerce infrastructure"],
+     En:[3,"Rising scrutiny of 'green' claims and sustainability","sustainability expectations"],
+     L:[2,"Outside the EU: customs declarations, UK VAT registration, separate consumer/product rules","post-Brexit customs and VAT paperwork"]},
+  r:{clothing:5,cosmetics:5,food:4},
+  comp:{clothing:"Primark, Shein, ASOS, Next, M&S",clothingL:"Burberry, Selfridges, Harrods, Mytheresa",cosmetics:"Boots, Superdrug, Lookfantastic, Cult Beauty",food:"Tesco, Sainsbury's, Ocado, Graze"}},
+ DE:{n:"Germany",f:"🇩🇪",wealth:5,price:4,cost:4,
+  p:{P:[5,"Stable EU member; same single market as Lithuania","EU single-market access"],
+     E:[5,"Largest economy in the EU; 80M+ consumers","the EU's largest consumer market"],
+     S:[3,"Cautious, loyal buyers; expect German language, reviews and invoice payment","demanding, loyal customers"],
+     T:[4,"Mature e-commerce; Zalando, Amazon.de dominate traffic","mature e-commerce"],
+     En:[3,"Strict packaging registration (LUCID) and high eco expectations","packaging and eco rules"],
+     L:[3,"EU rules, but strict consumer law, Impressum and returns culture","strict consumer law and high return rates"]},
+  r:{clothing:5,cosmetics:4,food:4},
+  comp:{clothing:"Zalando, About You, H&M, C&A",clothingL:"Mytheresa, Breuninger, KaDeWe",cosmetics:"dm, Rossmann, Douglas",food:"Aldi, Lidl, Rewe, Edeka"}},
+ PL:{n:"Poland",f:"🇵🇱",wealth:3,price:5,cost:2,
+  p:{P:[4,"EU member, neighbour of Lithuania; some policy swings","a nearby EU market"],
+     E:[4,"Big (37M), fast-growing economy, but price-sensitive","a big, fast-growing economy"],
+     S:[4,"Young online shoppers; Polish-language content expected","young online shoppers"],
+     T:[4,"Allegro marketplace, InPost parcel lockers: cheap, fast delivery","cheap parcel-locker delivery"],
+     En:[4,"EU standards, moderate eco pressure","moderate eco pressure"],
+     L:[4,"EU rules; no customs from Lithuania","no customs from Lithuania"]},
+  r:{clothing:4,cosmetics:4,food:4},
+  comp:{clothing:"LPP (Reserved, Sinsay), Zalando, Allegro sellers",clothingL:"Vitkac, Moliera2",cosmetics:"Rossmann, Hebe, Notino",food:"Biedronka, Żabka, Lidl"}},
+ LV:{n:"Latvia",f:"🇱🇻",wealth:2,price:4,cost:1,
+  p:{P:[5,"EU and euro neighbour; very similar business rules","a familiar neighbour market"],
+     E:[2,"Small market (~1.9M) with lower purchasing power","a small market"],
+     S:[4,"Culturally close; Latvian and Russian both used","a culturally close audience"],
+     T:[4,"Good digital adoption; same couriers as Lithuania","shared couriers and payments"],
+     En:[4,"Light extra eco burden beyond EU basics","light eco burden"],
+     L:[5,"Same EU and euro rules, no customs, cheap to test","near-zero legal barriers"]},
+  r:{clothing:3,cosmetics:3,food:3},
+  comp:{clothing:"Zalando, 220.lv, local Instagram brands",clothingL:"a few Riga boutiques",cosmetics:"Drogas, Douglas, Notino",food:"Rimi, Maxima, Lidl"}},
+ FI:{n:"Finland",f:"🇫🇮",wealth:4,price:3,cost:3,
+  p:{P:[5,"Very stable, low-corruption EU/euro member","a very stable, high-trust market"],
+     E:[3,"High income but small (~5.6M); slow growth","high purchasing power"],
+     S:[3,"Prefer trusted local and Nordic brands; Finnish language helps","loyalty to local brands"],
+     T:[5,"Among the most digital populations in Europe","highly digital consumers"],
+     En:[3,"Very high sustainability expectations","high eco expectations"],
+     L:[4,"EU rules, euro, no customs","EU rules and the euro"]},
+  r:{clothing:4,cosmetics:3,food:3},
+  comp:{clothing:"Zalando, Boozt, H&M, Marimekko",clothingL:"Stockmann, Marimekko premium",cosmetics:"Sokos, Lyko, Kicks",food:"K-Group, S-Group, Lidl"}},
+ SE:{n:"Sweden",f:"🇸🇪",wealth:5,price:3,cost:3,
+  p:{P:[5,"Stable EU member (own currency, SEK)","a stable, wealthy market"],
+     E:[4,"Wealthy (~10.5M), strong online spending","strong online spending"],
+     S:[3,"Trend-aware but strongly prefer Scandinavian design","a design-savvy audience"],
+     T:[5,"Highly digital; Klarna and Swish payments expected","Klarna/Swish digital payments"],
+     En:[3,"Very high eco expectations; greenwashing is noticed","eco-conscious buyers"],
+     L:[4,"EU rules, no customs; prices in SEK","EU rules with no customs"]},
+  r:{clothing:5,cosmetics:4,food:3},
+  comp:{clothing:"H&M, Boozt, Zalando, Nelly",clothingL:"Acne Studios, NK, Our Legacy",cosmetics:"Lyko, Kicks, Åhléns",food:"ICA, Coop, Willys"}}
+};
+const BASEF={clothing:{entry:4,buyers:4,suppliers:2,subs:3},cosmetics:{entry:3,buyers:4,suppliers:3,subs:2},food:{entry:3,buyers:4,suppliers:3,subs:4}};
+const ENTRY_COST={1:2000,2:4000,3:7000,4:12000,5:20000};
+const STR={design:["Unique, recognisable design","our unique design"],cost:["Low production cost in Lithuania","low Lithuanian production costs"],social:["Strong social-media skills","our social-media skills"],lang:["Multilingual team","our multilingual team"],quality:["High product quality","our product quality"],eco:["Sustainable / local materials","our sustainable materials"]};
+const WEAK={brand:["Nobody knows our brand","zero brand awareness"],money:["Small budget","our small budget"],partner:["No local partner or contacts","having no local partner"],lang:["Don't speak the local language","no local-language content"],ops:["No experience with shipping / returns abroad","no cross-border logistics experience"]};
+
+/* ---------------- STATE ---------------- */
+const KEY="gutcheck-v1";
+const DEF=()=>({name:"",cat:"clothing",pos:"mid",budget:8000,gut:{UK:0,DE:0,PL:0,LV:0,FI:0,SE:0},sel:["UK","DE","PL","LV"],why:"tiktok",
+  edits:{},chosen:null,overrideWhy:"",S:["design","social"],W:["brand","money"],tows:null,diag:"",policy:"",a1:"",a2:"",a3:"",rumeltTouched:false,
+  seg:"",cap:null,weeks:4,maxcac:null,minconv:1.5,channel:"",log:[],esc:[],step:"s0"});
+let st;
+try{st=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){st=DEF()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------------- SCORING ---------------- */
+function pScore(k,f){const e=st.edits[k]?.p?.[f];return e??C[k].p[f][0]}
+function forces(k){
+  const b=BASEF[st.cat],o={entry:b.entry,buyers:b.buyers,suppliers:b.suppliers,subs:b.subs,rivalry:C[k].r[st.cat]};
+  if(st.pos==="luxury"){o.buyers-=1;o.entry-=1;if(C[k].wealth>=4)o.rivalry+=0}
+  if(st.pos==="budget"){o.buyers+=1;o.rivalry+=(C[k].price>=4?1:0)}
+  for(const x in o){const e=st.edits[k]?.f?.[x];o[x]=Math.max(1,Math.min(5,e??o[x]))}
+  return o;
+}
+function fit(k){const c=C[k];if(st.pos==="luxury")return c.wealth;if(st.pos==="budget")return c.price;return 4}
+function budgetOk(k){return (+st.budget||0)>=ENTRY_COST[C[k].cost]}
+function score(k){
+  const pe=PF.reduce((a,[f])=>a+pScore(k,f),0)/6;
+  const fo=forces(k);const fa=6-Object.values(fo).reduce((a,b)=>a+b,0)/5;
+  const bu=budgetOk(k)?5:2;
+  const raw=.35*pe+.35*fa+.15*fit(k)+.15*bu;
+  return {total:Math.round((raw-1)/4*100),pe,fa,fit:fit(k),bu};
+}
+function ranked(){return st.sel.map(k=>({k,s:score(k).total,g:st.gut[k]})).sort((a,b)=>b.s-a.s)}
+function gutRanked(){return st.sel.map(k=>({k,g:st.gut[k]})).sort((a,b)=>b.g-a.g)}
+
+/* ---------------- NAV ---------------- */
+const ICON={
+ s0:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/>',
+ s1:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+ s2:'<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>',
+ s3:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+ s5:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',
+ s6:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>'};
+const TABS=["s0","s1","s2","s3","s5","s6"];
+const TITLES={s1:["Your start-up","step 1 of 6"],s2:["Gut vs Data","step 2 · PESTEL + Five Forces"],s3:["SWOT → TOWS","step 3 of 6"],s4:["Strategy check","step 4 · Rumelt"],s5:["Test & kill","step 5 · Rogers · Mintzberg"],s6:["Decision card","step 6 of 6"]};
+const ORDER=["s0","s1","s2","s3","s4","s5","s6"];
+function go(s){st.step=s;save();document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===s));
+  const home=s==="s0";$("homeTop").style.display=home?"flex":"none";$("top").style.display=home?"none":"flex";
+  if(!home){$("topTitle").textContent=TITLES[s][0];$("topSub").textContent=TITLES[s][1]}
+  renderTabs();render();$("app").scrollTop=0;window.scrollTo(0,0)}
+$("backBtn").onclick=()=>go(ORDER[Math.max(0,ORDER.indexOf(st.step)-1)]);
+function renderTabs(){const cur=st.step==="s4"?"s3":st.step;$("tabs").innerHTML=TABS.map(id=>`<button class="${cur===id?"on":""}" onclick="go('${id}')" aria-label="${id==="s0"?"Home":TITLES[id][0]}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg></button>`).join("")}
+const LEVELS=["Pure hunch","Curious","Scout","Analyst","Strategist","Tester","Evidence-based"];
+function progress(){return [ (st.name||"").trim().length>0, Object.values(st.gut).some(v=>v>0), !!st.chosen&&st.step!=="s1"||!!st.chosen, st.tows!=null, (st.rumeltScore||0)>=5, st.log.some(r=>+r.spent||+r.vis)].filter(Boolean).length}
+function renderS0(){const n=progress();$("lvl").textContent=n;$("lvlName").textContent=LEVELS[n];$("xpfill").style.width=(n/6*100)+"%";$("xpTxt").textContent=n+" / 6 steps";
+  $("homeStartup").textContent=st.name||"Your start-up";const ini=(st.name||"G").trim()[0]?.toUpperCase()||"G";$("avatar").textContent=ini;$("avatar2").textContent=ini;
+  $("ctaTxt").textContent=n===0?"START YOUR CHECK":n>=6?"VIEW DECISION CARD":"CONTINUE · LEVEL UP";
+  $("ctaBtn").onclick=()=>go(n===0?"s1":n>=6?"s6":["s1","s1","s2","s3","s4","s5","s6"][n]);}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+document.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>$("th-"+b.dataset.th).classList.toggle("on"));
+
+/* ---------------- STEP 1 ---------------- */
+function pills(el,obj,key,multi){
+  $(el).innerHTML=Object.entries(obj).map(([k,v])=>{const on=multi?st[key].includes(k):st[key]===k;return `<button class="pill ${on?"on":""}" data-k="${k}">${Array.isArray(v)?v[0]:v}</button>`}).join("");
+  $(el).querySelectorAll(".pill").forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+    if(multi){st[key]=st[key].includes(k)?st[key].filter(x=>x!==k):[...st[key],k]}else st[key]=k;
+    if(key==="cat"||key==="pos"){st.tows=null}
+    save();render()});
+}
+function renderS1(){
+  $("name").value=st.name;$("budget").value=st.budget;$("why").value=st.why;
+  pills("catPills",CATS,"cat");pills("posPills",POS,"pos");
+  $("gutList").innerHTML=Object.keys(C).map(k=>{const on=st.sel.includes(k);return `<div class="ctry">
+    <input type="checkbox" ${on?"checked":""} data-sel="${k}" aria-label="consider ${C[k].n}">
+    <span class="nm">${C[k].f} ${C[k].n}</span>
+    <span class="stars" style="opacity:${on?1:.3}">${[1,2,3,4,5].map(n=>`<button data-c="${k}" data-n="${n}" class="${st.gut[k]>=n?"on":""}" aria-label="${n} stars">★</button>`).join("")}</span></div>`}).join("");
+  $("gutList").querySelectorAll("[data-sel]").forEach(c=>c.onchange=()=>{const k=c.dataset.sel;st.sel=c.checked?[...st.sel,k]:st.sel.filter(x=>x!==k);if(st.sel.length<2&&!c.checked){st.sel.push(k);alert("Compare at least 2 countries.")}save();render()});
+  $("gutList").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const k=b.dataset.c;st.gut[k]=+b.dataset.n;if(!st.sel.includes(k))st.sel.push(k);save();render()});
+}
+$("name").oninput=e=>{st.name=e.target.value;save()};
+$("budget").oninput=e=>{st.budget=+e.target.value;save()};
+$("why").onchange=e=>{st.why=e.target.value;save()};
+
+/* ---------------- STEP 2 ---------------- */
+function renderS2(){
+  const d=ranked(),g=gutRanked();
+  const gutTop=g[0],dataTop=d[0];
+  { const v=dataTop.s,ang=Math.PI*(1-v/100),R=110,cx=130,cy=130,x=cx+R*Math.cos(ang),y=cy-R*Math.sin(ang);
+    $("gauge").innerHTML=`<svg viewBox="0 0 260 145" width="100%" style="max-width:300px"><defs><linearGradient id="gg"><stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#ff6d29"/></linearGradient></defs>
+    <path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="#2a2320" stroke-width="22" stroke-linecap="round"/>
+    <path d="M20 130 A110 110 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="url(#gg)" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="#fff"/></svg>
+    <div class="big">${v}<small>/100</small></div><div class="muted">Best market by data: <b style="color:var(--ink)">${C[dataTop.k].f} ${C[dataTop.k].n}</b></div>`; }
+  $("gutRank").innerHTML=g.map(x=>`<li>${C[x.k].f} ${C[x.k].n} <span class="muted">${"★".repeat(x.g)||"no rating"}</span></li>`).join("");
+  $("dataRank").innerHTML=d.map(x=>`<li>${C[x.k].f} ${C[x.k].n} <span class="muted">${x.s}/100</span></li>`).join("");
+  const gPos=d.findIndex(x=>x.k===gutTop.k)+1;
+  const noGut=g.every(x=>!x.g);
+  $("revealLine").innerHTML=noGut?"Rate your countries in step 1 first.":
+    gutTop.k===dataTop.k?`✅ Your gut and the data agree: ${C[dataTop.k].f} ${C[dataTop.k].n}.`:
+    `Your gut says <span style="color:var(--gut)">${C[gutTop.k].n} #1</span>. The data says it's <span style="color:var(--data)">#${gPos} of ${d.length}</span>.`;
+  const hunch={tiktok:"a social-media trend",friend:"a friend living there",visited:"a nice visit",big:"the market just being famous"}[st.why];
+  $("hunchAlert").innerHTML=(!noGut&&hunch)?`<div class="alert ${gutTop.k===dataTop.k?"warn":"bad"}"><b>Hunch alert:</b> your favourite is based on ${hunch}. That tells you nothing about competitors, rules or margins in ${C[gutTop.k].n}. ${gutTop.k===dataTop.k?"You got lucky this time; the data backs you.":"The evidence below points elsewhere."}</div>`:"";
+  $("bars").innerHTML=d.map(x=>`<div class="b"><span>${C[x.k].f} ${C[x.k].n}</span><div><div class="track"><div class="fill" style="width:${x.g*20}%;background:var(--gut)"></div></div><div class="track" style="margin-top:3px"><div class="fill" style="width:${x.s}%;background:var(--data)"></div></div></div><span><b style="color:var(--gut)">${x.g*20}</b><br><b style="color:var(--data)">${x.s}</b></span></div>`).join("")+`<p class="muted"><b style="color:var(--gut)">■</b> gut (stars × 20) <b style="color:var(--data)">■</b> data score</p>`;
+  // evidence
+  const open=[...document.querySelectorAll("#evidence details[open]")].map(x=>x.dataset.k);
+  $("evidence").innerHTML=d.map(x=>{const k=x.k,s=score(k),fo=forces(k);
+    const comp=(st.pos==="luxury"&&st.cat==="clothing")?C[k].comp.clothingL:C[k].comp[st.cat];
+    return `<details data-k="${k}" ${open.includes(k)?"open":""}><summary>${C[k].f} ${C[k].n}: ${s.total}/100</summary>
+    <p class="muted" style="margin:6px 0">PESTEL ${s.pe.toFixed(1)}/5 · Five Forces attractiveness ${s.fa.toFixed(1)}/5 · ${POS[st.pos]} fit ${s.fit}/5 · Budget ${budgetOk(k)?"covers entry ✅":"too small for entry (~€"+ENTRY_COST[C[k].cost].toLocaleString()+") ⚠"}</p>
+    <p style="margin:6px 0;font-size:14px"><b>Main competitors (${CATS[st.cat]}${st.pos==="luxury"&&st.cat==="clothing"?", luxury":""}):</b> ${comp}</p>
+    <h4 style="margin:10px 0 0">PESTEL <span class="muted">(5 = helps you)</span></h4>
+    ${PF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${pScore(k,f)}" data-k="${k}" data-p="${f}"> <span class="sc">${pScore(k,f)}</span></span><span class="note">${C[k].p[f][1]}</span></div>`).join("")}
+    <h4 style="margin:10px 0 0">Five Forces <span class="muted">(5 = very tough)</span></h4>
+    ${FF.map(([f,t])=>`<div class="fac"><span class="t">${t}</span><span><input type="range" min="1" max="5" value="${fo[f]}" data-k="${k}" data-f="${f}"> <span class="sc">${fo[f]}</span></span></div>`).join("")}
+    </details>`}).join("");
+  $("evidence").querySelectorAll("input[type=range]").forEach(r=>r.oninput=()=>{const k=r.dataset.k;st.edits[k]=st.edits[k]||{p:{},f:{}};
+    if(r.dataset.p)st.edits[k].p[r.dataset.p]=+r.value;else st.edits[k].f[r.dataset.f]=+r.value;st.tows=null;save();renderS2()});
+  // choose
+  if(!st.chosen||!st.sel.includes(st.chosen))st.chosen=dataTop.k;
+  $("chosen").innerHTML=d.map((x,i)=>`<option value="${x.k}" ${x.k===st.chosen?"selected":""}>${C[x.k].f} ${C[x.k].n} (data #${i+1}, ${x.s}/100)</option>`).join("");
+  $("chosen").onchange=e=>{st.chosen=e.target.value;st.tows=null;save();renderS2()};
+  const idx=d.findIndex(x=>x.k===st.chosen);
+  $("overrideBox").innerHTML=idx>0?`<div class="alert warn">You're overriding the data (it ranks ${C[st.chosen].n} #${idx+1}). That's allowed, but write down <b>why</b>. Future-you will check this.</div><textarea id="ovw" placeholder="e.g. we already have a distributor in London">${esc(st.overrideWhy)}</textarea>`:`<div class="alert ok">You're following the evidence.</div>`;
+  if($("ovw"))$("ovw").oninput=e=>{st.overrideWhy=e.target.value;save()};
+}
+
+/* ---------------- STEP 3 ---------------- */
+function swotOT(k){
+  const ps=PF.map(([f,t])=>({f,t,s:pScore(k,f),short:C[k].p[f][2]}));
+  const O=ps.filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).slice(0,3);
+  const T=ps.filter(x=>x.s<=3).sort((a,b)=>a.s-b.s).slice(0,2).map(x=>({t:x.t,short:x.short}));
+  const fo=forces(k);const tough=FF.filter(([f])=>fo[f]>=4).sort((a,b)=>fo[b[0]]-fo[a[0]]).slice(0,2);
+  tough.forEach(([f,t])=>T.push({t:t,short:f==="rivalry"?"intense rivalry from "+((st.pos==="luxury"&&st.cat==="clothing")?C[k].comp.clothingL:C[k].comp[st.cat]).split(",").slice(0,2).join(" and "):f==="buyers"?"powerful, price-comparing buyers":f==="entry"?"easy entry for copycats":f==="subs"?"many substitutes":"strong suppliers"}));
+  if(!O.length)O.push({t:"Market",short:"an untested niche"});
+  return {O,T:T.slice(0,3)};
+}
+function renderS3(){
+  const k=st.chosen||ranked()[0].k;$("mkName").textContent=C[k].f+" "+C[k].n;
+  pills("sPills",STR,"S",true);pills("wPills",WEAK,"W",true);
+  const {O,T}=swotOT(k);
+  const S=st.S.map(x=>STR[x]),W=st.W.map(x=>WEAK[x]);
+  $("swotGrid").innerHTML=`<div class="q s"><h4>Strengths</h4><ul>${S.map(x=>`<li>${x[0]}</li>`).join("")||"<li class=muted>tick some above</li>"}</ul></div>
+  <div class="q w"><h4>Weaknesses</h4><ul>${W.map(x=>`<li>${x[0]}</li>`).join("")||"<li class=muted>tick some above</li>"}</ul></div>
+  <div class="q o"><h4>Opportunities</h4><ul>${O.map(x=>`<li>${x.short} <span class="muted">(${x.t})</span></li>`).join("")}</ul></div>
+  <div class="q t"><h4>Threats</h4><ul>${T.map(x=>`<li>${x.short} <span class="muted">(${x.t})</span></li>`).join("")}</ul></div>`;
+  const s0=S[0]?.[1]||"our strengths",s1=S[1]?.[1]||s0,w0=W[0]?.[1]||"our weaknesses",o0=O[0].short,o1=(O[1]||O[0]).short,t0=T[0]?.short||"competition",t1=(T[1]||T[0])?.short||t0;
+  const opts=[
+    ["SO",`Use ${s0} to capture ${o0}: lead with what makes us different where the market is most open.`],
+    ["ST",`Use ${s1} to defend against ${t0}: compete on something incumbents can't copy fast, not on price.`],
+    ["WO",`Fix ${w0} by using ${o1}: partner with a local reseller, marketplace or creator instead of going alone.`],
+    ["WT",`Minimise risk: start tiny (one product, one city or one channel) so ${w0} and ${t1} can't sink the company.`]];
+  st.towsOpts=opts;
+  $("towsList").innerHTML=opts.map((o,i)=>`<div class="opt ${st.tows===i?"on":""}" data-i="${i}"><span class="tag">${o[0]}</span><span>${o[1]}</span></div>`).join("");
+  $("towsList").querySelectorAll(".opt").forEach(e=>e.onclick=()=>{st.tows=+e.dataset.i;
+    if(!st.rumeltTouched){const {T}=swotOT(k);st.diag=`In ${C[k].n}, our critical challenge is ${T[0]?.short||"strong competition"}, while we have ${W[0]?.[1]||"limited resources"}.`;st.policy=opts[st.tows][1];}
+    save();renderS3()});
+}
+
+/* ---------------- STEP 4 ---------------- */
+const FLUFF=["best","world-class","leading","synergy","maximize","maximise","innovative","excellence","dominate","number one","#1","revolutionary","everyone","all customers","as much as possible"];
+function renderS4(){
+  ["diag","policy","a1","a2","a3"].forEach(id=>{if(document.activeElement!==$(id))$(id).value=st[id]});
+  $("diag").placeholder="e.g. UK luxury buyers already trust heritage brands; nobody there knows us.";
+  $("a1").placeholder="Action 1, e.g. Launch 1 product line on Instagram in London by 1 Feb";
+  $("a2").placeholder="Action 2, e.g. Partner with 2 London concept stores by March";
+  $("a3").placeholder="Action 3, e.g. Spend max €1,500 on a 4-week ad test";
+  const all=[st.diag,st.policy,st.a1,st.a2,st.a3].join(" ").toLowerCase();
+  const acts=[st.a1,st.a2,st.a3].filter(a=>a.trim().length>8);
+  const fl=FLUFF.filter(w=>all.includes(w));
+  const goalOnly=/(grow|increase|reach|achieve|get)\s.*\d+\s?%/.test((st.policy||"").toLowerCase());
+  const checks=[
+    [st.diag.trim().length>25,"Diagnosis names a specific challenge","Write the one challenge that matters most: not a goal, a problem."],
+    [st.diag.toLowerCase().match(/compet|custom|price|rule|vat|custom|brand|trust|aware|rival|buyer|cost/),"Diagnosis faces a real obstacle (customers, rivals, rules, cost)","Bad strategy avoids the hard problem. Name the obstacle."],
+    [st.policy.trim().length>25&&!goalOnly,"Guiding policy is an approach, not just a target","\"Grow 50%\" is a goal, not a strategy. Say HOW you'll win."],
+    [acts.length>=3,"Three coherent actions","Add concrete actions; strategy without action is a wish."],
+    [acts.filter(a=>/\d/.test(a)).length>=2,"Actions have numbers or dates","Add € amounts, dates or quantities so you can check them."],
+    [fl.length===0,"No fluff words",`Remove fluff: "${fl.join('", "')}". Rumelt's #1 sign of bad strategy.`]];
+  const ok=checks.filter(c=>c[0]).length;
+  $("rmMeter").style.width=(ok/6*100)+"%";$("rmMeter").style.background=ok>=5?"var(--ok)":ok>=3?"var(--warn)":"var(--bad)";
+  $("rmVerdict").textContent=ok>=5?"✅ Good strategy: it has a kernel":ok>=3?"🟡 Half a strategy":"🔴 Bad strategy: fluff or goals only";
+  $("rmList").innerHTML=checks.map(c=>`<li>${c[0]?"✅ "+c[1]:"❌ "+c[2]}</li>`).join("");
+  st.rumeltScore=ok;
+}
+["diag","policy","a1","a2","a3"].forEach(id=>$(id).oninput=e=>{st[id]=e.target.value;st.rumeltTouched=true;save();renderS4()});
+
+/* ---------------- STEP 5 ---------------- */
+function rogersSvg(){
+  // normal-ish curve with highlighted first 16%
+  const W=600,H=150,pts=[];for(let i=0;i<=100;i++){const x=i/100*W;const z=(i-50)/17;pts.push([x,H-20-Math.exp(-z*z/2)*110])}
+  const path="M"+pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" L");
+  const cut=(p)=>pts.filter(q=>q[0]<=p*W);
+  const area=(a,b,col)=>{const s=pts.filter(q=>q[0]>=a*W&&q[0]<=b*W);return `<path d="M${s[0][0]},${H-20} L${s.map(q=>q.join(",")).join(" L")} L${s[s.length-1][0]},${H-20} Z" fill="${col}"/>`};
+  const segs=[[0,.16,"#e0663d"],[.16,.34,"#f3b79f"],[.34,.5,"#e5e1d9"],[.5,.84,"#e5e1d9"],[.84,1,"#efece6"]];
+  // boundaries in std devs: -2, -1, 0, +1 → i=16,33,50,67
+  const b=[[0,.16,"#ff6d29"],[.16,.33,"#ff9a5c"],[.33,.5,"#3a302b"],[.5,.67,"#332a26"],[.67,1,"#2a2320"]];
+  const labels=[["Innovators 2.5%",.08],["Early adopters 13.5%",.25],["Early majority 34%",.42],["Late majority 34%",.59],["Laggards 16%",.83]];
+  return `<svg viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Rogers adoption curve">${b.map(x=>area(...x)).join("")}<path d="${path}" fill="none" stroke="#f6f1ec" stroke-width="2"/>
+  ${labels.map(([t,x],i)=>`<text x="${x*W}" y="${H+(i%2?14:2)}" font-size="12" text-anchor="middle" font-weight="${i<2?700:400}" fill="${i<2?"#ffb48a":"#9b918a"}">${t}</text>`).join("")}
+  <text x="${.2*W}" y="22" font-size="13" font-weight="700" fill="#ffb48a">◀ test here first</text></svg>`;
+}
+function stats(){
+  const L=st.log;const spent=L.reduce((a,r)=>a+(+r.spent||0),0),vis=L.reduce((a,r)=>a+(+r.vis||0),0),sales=L.reduce((a,r)=>a+(+r.sales||0),0);
+  return {spent,vis,sales,cac:sales?spent/sales:null,conv:vis?sales/vis*100:null};
+}
+function verdict(){
+  const s=stats(),L=st.log.filter(r=>+r.spent||+r.vis);
+  if(!L.length)return {v:"⏳ No data yet",c:"info",t:"Add your first week of results. The verdict uses the kill signals you set <b>before</b> spending."};
+  const capHit=st.cap&&s.spent>=st.cap;
+  const cacBad=s.cac===null?(s.spent>(st.maxcac||0)*2):s.cac>st.maxcac*1.5;
+  const convBad=s.conv!==null&&s.conv<st.minconv*0.5;
+  const cacOk=s.cac!==null&&s.cac<=st.maxcac,convOk=s.conv!==null&&s.conv>=st.minconv;
+  if(L.length>=2&&(cacBad||convBad)||capHit&&!(cacOk&&convOk))return {v:"🛑 KILL: stop spending here",c:"bad",red:true,t:`Your own pre-set signals say no: ${cacBad?`cost per sale ${s.cac?"€"+s.cac.toFixed(0):"(no sales yet)"} vs max €${st.maxcac}`:""}${cacBad&&convBad?"; ":""}${convBad?`conversion ${s.conv.toFixed(1)}% vs min ${st.minconv}%`:""}${capHit?"; test budget cap reached":""}. Stop, keep what you learned, and go back to Gut vs Data and test the next market.`};
+  if(cacOk&&convOk&&L.length>=2)return {v:"🚀 SCALE: the signals say yes",c:"ok",t:"Both signals beat your targets for 2+ weeks. Increase budget step by step and keep the same kill signals."};
+  if(cacOk&&convOk)return {v:"👍 Promising: run another week",c:"ok",t:"Good first week. One week is not a pattern; confirm it."};
+  return {v:"🔄 PIVOT: change one thing",c:"warn",red:L.length>=2,t:"Mixed signals. Don't just spend more. Change <b>one</b> variable (channel, price, segment or product) and use your 'what surprised us' notes; that's emergent strategy at work."};
+}
+function renderS5(){
+  const k=st.chosen||ranked()[0].k;
+  $("rogersSvg").innerHTML=rogersSvg();
+  if(st.cap==null)st.cap=Math.round((+st.budget||0)*0.2/100)*100||500;
+  if(st.maxcac==null)st.maxcac=st.pos==="luxury"?60:st.pos==="budget"?12:25;
+  if(!st.seg)st.seg=st.cat==="clothing"?(st.pos==="luxury"?`Fashion-forward 22–35 year-olds in ${k==="UK"?"London":"the capital"} who follow niche designers on Instagram`:`Students and young professionals in the capital who buy from new brands on TikTok`):`Early adopters in the capital who try new ${CATS[st.cat].toLowerCase()} brands online`;
+  if(!st.channel)st.channel=st.cat==="food"?"Marketplace listing + 3 micro-influencers":"Instagram/TikTok ads + 3 micro-influencers → own web shop";
+  ["seg","cap","weeks","maxcac","minconv","channel"].forEach(id=>{if(document.activeElement!==$(id))$(id).value=st[id]});
+  $("capNote").textContent=`Rule of thumb used: test with ~20% of your €${(+st.budget||0).toLocaleString()} budget. The other 80% is only unlocked if the signals say SCALE.`;
+  if(!st.log.length)st.log=[{spent:"",vis:"",sales:"",note:""}];
+  const act=document.activeElement,aid=act&&act.dataset?act.dataset.r+"-"+act.dataset.f:null;
+  $("log").innerHTML=st.log.map((r,i)=>`<tr><td>${i+1}</td>${["spent","vis","sales"].map(f=>`<td><input type="number" min="0" style="width:80px" data-r="${i}" data-f="${f}" value="${esc(r[f])}"></td>`).join("")}<td><input type="text" style="min-width:160px" data-r="${i}" data-f="note" value="${esc(r.note)}"></td><td><button class="btn sec" style="padding:4px 8px" data-del="${i}" aria-label="delete week">✕</button></td></tr>`).join("");
+  $("log").querySelectorAll("input").forEach(inp=>inp.oninput=()=>{st.log[+inp.dataset.r][inp.dataset.f]=inp.value;save();renderDecision()});
+  $("log").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{st.log.splice(+b.dataset.del,1);save();renderS5()});
+  if(aid){const el=$("log").querySelector(`[data-r="${aid.split("-")[0]}"][data-f="${aid.split("-")[1]}"]`);if(el)el.focus()}
+  renderDecision();
+}
+function renderDecision(){
+  const s=stats(),v=verdict();
+  $("kSpent").textContent="€"+s.spent.toLocaleString()+" / "+(+st.cap||0).toLocaleString();
+  $("kCac").textContent=s.cac==null?"-":"€"+s.cac.toFixed(0);$("kCac").style.color=s.cac==null?"":s.cac<=st.maxcac?"var(--ok)":"var(--bad)";
+  $("kConv").textContent=s.conv==null?"-":s.conv.toFixed(1)+"%";$("kConv").style.color=s.conv==null?"":s.conv>=st.minconv?"var(--ok)":"var(--bad)";
+  $("verdict").textContent=v.v;
+  $("verdictTxt").innerHTML=`<div class="alert ${v.c}">${v.t}</div>`;
+  $("escBox").innerHTML=(v.red?`<button class="btn red" id="keepGoing">I want to keep spending anyway</button>`:"")+(st.esc.length?`<div class="alert warn" style="margin-top:8px"><b>Overrides logged: ${st.esc.length}.</b> ${st.esc.map(e=>`<br>• €${e.spent} already spent: "${esc(e.why)}"`).join("")}</div>`:"");
+  if($("keepGoing"))$("keepGoing").onclick=()=>{$("escTxt").innerHTML=`You have spent <b>€${s.spent.toLocaleString()}</b>. That money is gone <b>whether you continue or not</b>; it is a sunk cost and should not influence the decision. Your own kill signals, set before you started, say stop. Founders who "just give it one more month" are showing <b>escalation of commitment</b>.`;$("escWhy").value="";$("escModal").classList.add("on")};
+  const k=st.chosen;
+  $("planned").textContent=(st.towsOpts&&st.tows!=null?st.towsOpts[st.tows][1]:st.policy)||"(pick a TOWS strategy in step 4)";
+  const notes=st.log.map(r=>r.note).filter(Boolean);
+  $("learned").textContent=notes.length?notes.join(" · "):"(fill 'what surprised us' in the weekly log; this is where emergent strategy appears)";
+}
+["seg","channel"].forEach(id=>$(id).oninput=e=>{st[id]=e.target.value;save()});
+["cap","weeks","maxcac","minconv"].forEach(id=>$(id).oninput=e=>{st[id]=+e.target.value;save();renderDecision()});
+$("addWeek").onclick=()=>{st.log.push({spent:"",vis:"",sales:"",note:""});save();renderS5()};
+$("escGo").onclick=()=>{const w=$("escWhy").value.trim();if(w.length<15){alert("Write the new evidence (at least a sentence). 'We already spent so much' doesn't count.");return}
+  if(/already spent|sunk|invested so much|can't give up|cant give up|too far/i.test(w)){alert("That's the sunk-cost fallacy talking. Give NEW evidence, or stop.");return}
+  st.esc.push({spent:stats().spent,why:w});$("escModal").classList.remove("on");save();renderDecision()};
+$("escStop").onclick=()=>$("escModal").classList.remove("on");
+
+/* ---------------- STEP 6 ---------------- */
+function renderS6(){
+  const d=ranked(),g=gutRanked(),k=st.chosen||d[0].k,v=verdict(),s=stats();
+  $("cardOut").innerHTML=`<h2>Market decision card: ${esc(st.name)||"our start-up"}</h2>
+  <p class="muted">${POS[st.pos]} ${CATS[st.cat].toLowerCase()} · budget €${(+st.budget||0).toLocaleString()} · ${new Date().toLocaleDateString("en-GB")}</p>
+  <table><tbody>
+  <tr><td><b>Gut pick</b></td><td>${C[g[0].k].f} ${C[g[0].k].n} (because of ${esc(document.querySelector('#why option[value="'+st.why+'"]').textContent.toLowerCase())})</td></tr>
+  <tr><td><b>Data pick</b></td><td>${C[d[0].k].f} ${C[d[0].k].n}, ${d[0].s}/100 (PESTEL + Five Forces)</td></tr>
+  <tr><td><b>Chosen market</b></td><td>${C[k].f} ${C[k].n}${d[0].k!==k?` (override: "${esc(st.overrideWhy)||"no reason given ⚠"}")`:""}</td></tr>
+  <tr><td><b>TOWS strategy</b></td><td>${st.towsOpts&&st.tows!=null?st.towsOpts[st.tows][0]+": "+st.towsOpts[st.tows][1]:"-"}</td></tr>
+  <tr><td><b>Rumelt check</b></td><td>${st.rumeltScore??0}/6: ${esc(st.diag)||"-"}</td></tr>
+  <tr><td><b>Test segment</b></td><td>${esc(st.seg)} (Rogers: innovators + early adopters)</td></tr>
+  <tr><td><b>Kill signals</b></td><td>Cap €${st.cap}, max €${st.maxcac}/sale, min ${st.minconv}% conversion, ${st.weeks} weeks</td></tr>
+  <tr><td><b>Results so far</b></td><td>€${s.spent} spent, ${s.sales} sales${s.cac!=null?", €"+s.cac.toFixed(0)+"/sale":""}${s.conv!=null?", "+s.conv.toFixed(1)+"% conv.":""}</td></tr>
+  <tr><td><b>Verdict</b></td><td><b>${v.v}</b>${st.esc.length?` · ⚠ ${st.esc.length} escalation override(s) logged`:""}</td></tr>
+  </tbody></table>`;
+}
+$("resetBtn").onclick=()=>{if(confirm("Clear everything and start over?")){st=DEF();save();go("s0")}};
+
+/* ---------------- CLEAN PDF REPORT ---------------- */
+function buildPrintReport(){
+  const d=ranked(),g=gutRanked(),k=st.chosen&&C[st.chosen]?st.chosen:d[0]?.k;
+  const s=stats(),v=verdict();
+  const text=value=>esc(value==null||String(value).trim()===""?"Not set":value);
+  const money=value=>value==null?"Not set":"€"+Number(value).toLocaleString("en-GB",{maximumFractionDigits:2});
+  const name=key=>key&&C[key]?C[key].n:"Not selected";
+  const row=(label,value)=>`<tr><th scope="row">${esc(label)}</th><td>${value}</td></tr>`;
+  const list=items=>`<ul>${items.length?items.map(x=>`<li>${text(x)}</li>`).join(""):"<li>Not set</li>"}</ul>`;
+  const page=(number,title,body)=>`<section class="report-page"><div class="report-brand">GutCheck · Market decision report · Part ${number} of 3</div><h2>${title}</h2>${body}</section>`;
+  const why={tiktok:"A trend on TikTok / Instagram",friend:"A friend or family member lives there",visited:"A previous visit",big:"A large, well-known market",data:"Previous market research"};
+  const ot=k?swotOT(k):{O:[],T:[]};
+  const strategy=st.towsOpts&&st.tows!=null&&st.towsOpts[st.tows]?st.towsOpts[st.tows].join(": "):null;
+  const ranking=d.length?`<table class="report-ranking"><thead><tr><th>Market</th><th>Gut rank</th><th>Data rank</th><th>Score /100</th><th>PESTEL /5</th><th>Forces attractiveness /5</th></tr></thead><tbody>${d.map((x,i)=>{const a=score(x.k);return `<tr><td>${text(name(x.k))}</td><td>${g.findIndex(y=>y.k===x.k)+1}</td><td>${i+1}</td><td>${x.s}</td><td>${a.pe.toFixed(1)}</td><td>${a.fa.toFixed(1)}</td></tr>`}).join("")}</tbody></table>`:"<p>No markets selected yet.</p>";
+  const summary=page(1,"Your market decision",`<h1>${text(st.name||"Your start-up")}</h1><p class="report-meta">${text(POS[st.pos])} ${text(CATS[st.cat])} · Prepared ${new Date().toLocaleDateString("en-GB")}</p><table class="report-facts"><tbody>${row("Available budget",money(st.budget))}${row("Gut favourite",text(name(g[0]?.k)))}${row("Reason for the hunch",text(why[st.why]))}${row("Evidence leader",text(name(d[0]?.k)))}${row("Chosen market",text(name(k)))}${row("Reason for overriding the ranking",text(st.overrideWhy||"No override reason recorded"))}</tbody></table><h3>Gut versus evidence</h3>${ranking}<p class="report-meta">Data score: 35% PESTEL + 35% Five Forces + 15% positioning fit + 15% budget fit. Higher scores are more favourable. Gut ranks use your star ratings; equal ratings are ties.</p><div class="report-box"><strong>Current verdict</strong><p>${text(v.v)}</p></div><p class="report-note">Country scores are indicative classroom estimates, not verified market research. Replace assumptions with relevant evidence before spending. Uncompleted fields are shown as “Not set”.</p>`);
+  const strategyPage=page(2,"Diagnosis and strategy",`<p class="report-meta">Market: ${text(name(k))} · SWOT → TOWS · Rumelt</p><h3>Strengths</h3>${list(st.S.map(x=>STR[x]?.[0]).filter(Boolean))}<h3>Weaknesses</h3>${list(st.W.map(x=>WEAK[x]?.[0]).filter(Boolean))}<h3>Opportunities from the market scores</h3>${list(ot.O.map(x=>x.short))}<h3>Threats from the market scores</h3>${list(ot.T.map(x=>x.short))}<h3>Chosen TOWS strategy</h3><p>${text(strategy)}</p><h3>Diagnosis</h3><p>${text(st.diag)}</p><h3>Guiding policy</h3><p>${text(st.policy)}</p><h3>Coherent actions</h3><ol>${[st.a1,st.a2,st.a3].map(a=>`<li>${text(a)}</li>`).join("")}</ol><p class="report-note">Rumelt check: ${st.rumeltScore==null?"Not checked":Number(st.rumeltScore)+" / 6"}. This is a simple classroom checklist, not an independent assessment of strategy quality.</p>`);
+  const logged=st.log.map((r,i)=>({...r,week:i+1})).filter(r=>[r.spent,r.vis,r.sales,r.note].some(x=>x!=null&&String(x).trim()!==""));
+  const results=logged.length?`<table><thead><tr><th style="width:9%">Week</th><th style="width:15%">Spend (€)</th><th style="width:15%">Visitors</th><th style="width:13%">Sales</th><th>What surprised us</th></tr></thead><tbody>${logged.map(r=>`<tr><td>${r.week}</td><td>${text(r.spent)}</td><td>${text(r.vis)}</td><td>${text(r.sales)}</td><td>${text(r.note)}</td></tr>`).join("")}</tbody></table>`:"<p>No weekly results recorded yet.</p>";
+  const testPage=page(3,"Market test and learning",`<p class="report-meta">Market: ${text(name(k))} · Rogers · Mintzberg · Escalation of commitment</p><table class="report-facts"><tbody>${row("Early-adopter segment",text(st.seg))}${row("Test channel",text(st.channel))}${row("Test period",st.weeks==null?"Not set":text(st.weeks)+" weeks")}${row("Test budget cap",money(st.cap))}${row("Maximum cost per sale",money(st.maxcac))}${row("Minimum conversion",st.minconv==null?"Not set":text(st.minconv)+"%")}</tbody></table><h3>Weekly results</h3>${results}<p><strong>Total spend:</strong> ${money(s.spent)} · <strong>Sales:</strong> ${s.sales} · <strong>Cost per sale:</strong> ${s.cac==null?"No sales yet":money(s.cac)} · <strong>Conversion:</strong> ${s.conv==null?"No visitors yet":s.conv.toFixed(1)+"%"}</p><div class="report-box"><strong>${text(v.v)}</strong><p>${v.t}</p></div><h3>Deliberate plan</h3><p>${text(strategy||st.policy)}</p><h3>Emergent learning</h3>${list(st.log.map(r=>r.note).filter(x=>x&&x.trim()))}<h3>Overrides of stop signals</h3>${st.esc.length?list(st.esc.map(e=>money(e.spent)+" already spent — new evidence: "+e.why)):"<p>No overrides recorded.</p>"}<p class="report-note">ISM MNG304 · Topic 10 Hackathon · Challenge I1: Going abroad on a hunch.</p>`);
+  return summary+strategyPage+testPage;
+}
+function preparePrintReport(){$("printReport").innerHTML=buildPrintReport()}
+window.addEventListener("beforeprint",preparePrintReport);
+$("pdfBtn").onclick=()=>{preparePrintReport();window.print()};
+
+/* ---------------- DEMO ---------------- */
+$("demoBtn").onclick=()=>{st=Object.assign(DEF(),{name:"Vilnius Thread",cat:"clothing",pos:"luxury",budget:10000,gut:{UK:5,DE:3,PL:2,LV:2,FI:3,SE:4},sel:["UK","DE","SE","PL","LV"],why:"tiktok",S:["design","quality","social"],W:["brand","money","partner"],
+  log:[{spent:"500",vis:"1800",sales:"4",note:"Most sales came from a Stockholm micro-influencer, not from ads"},{spent:"500",vis:"2100",sales:"5",note:"Buyers abandoned checkout without Klarna"}],step:"s0"});save();go("s2")};
+
+function render(){({s0:renderS0,s1:renderS1,s2:renderS2,s3:renderS3,s4:renderS4,s5:renderS5,s6:renderS6})[st.step]()}
+go(st.step||"s0");
+</script>
+</body>
+</html>
+
